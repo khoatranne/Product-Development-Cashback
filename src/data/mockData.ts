@@ -122,7 +122,7 @@ export const LINK_MARKETPLACES: StoreItem[] = [
     name: 'Shopee',
     shortLabel: 'S',
     category: 'marketplace',
-    cashbackRate: 'Đến 10%',
+    cashbackRate: '1–4%',
     brandColor: '#EE4D2D',
     accentBg: '#FFF1EE',
     supportsShareLink: true,
@@ -136,7 +136,7 @@ export const LINK_MARKETPLACES: StoreItem[] = [
     name: 'TikTok Shop',
     shortLabel: 'T',
     category: 'marketplace',
-    cashbackRate: 'Đến 12%',
+    cashbackRate: '2–5%',
     brandColor: '#111827',
     accentBg: '#F3F4F6',
     supportsShareLink: true,
@@ -150,7 +150,7 @@ export const LINK_MARKETPLACES: StoreItem[] = [
     name: 'Lazada',
     shortLabel: 'L',
     category: 'marketplace',
-    cashbackRate: 'Đến 8%',
+    cashbackRate: '1–4%',
     brandColor: '#0F146D',
     accentBg: '#EEF0FF',
     supportsShareLink: true,
@@ -164,7 +164,7 @@ export const LINK_MARKETPLACES: StoreItem[] = [
     name: 'Tiki',
     shortLabel: 'Ti',
     category: 'marketplace',
-    cashbackRate: 'Đến 6%',
+    cashbackRate: '1–3%',
     brandColor: '#1A94FF',
     accentBg: '#EBF6FF',
     supportsShareLink: true,
@@ -254,3 +254,37 @@ export const INITIAL_ORDERS: CashbackOrder[] = [
 export function formatVnd(amount: number): string {
   return `${amount.toLocaleString('vi-VN')}đ`;
 }
+
+export const MISSED_ECOMMERCE_SPEND = {
+  totalSpend: 1450000,
+  totalMissedCashback: 42000,
+  items: [
+    {
+      id: 'ms-1',
+      storeName: 'Shopee',
+      amount: 680000,
+      paymentMethod: 'Ví Trả Sau',
+      missedCashback: 20400,
+      dateLabel: '3 ngày trước',
+      brandColor: '#EE4D2D',
+    },
+    {
+      id: 'ms-2',
+      storeName: 'TikTok Shop',
+      amount: 490000,
+      paymentMethod: 'Chuyển khoản ngân hàng',
+      missedCashback: 14700,
+      dateLabel: '8 ngày trước',
+      brandColor: '#111827',
+    },
+    {
+      id: 'ms-3',
+      storeName: 'Lazada',
+      amount: 280000,
+      paymentMethod: 'Ví MoMo',
+      missedCashback: 6900,
+      dateLabel: '14 ngày trước',
+      brandColor: '#0F146D',
+    },
+  ],
+};

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Search,
   Bell,
@@ -27,24 +27,139 @@ import {
   Gift,
   Pin,
   Sparkles,
+  ArrowLeft,
+  X,
+  Link2,
+  Clipboard,
+  ArrowUpRight,
+  CheckCircle2,
 } from 'lucide-react';
+import { SHOPEE_PRODUCTS, formatVnd } from '../data/mockData';
+import { ShopeeProduct } from '../types';
+import { SpendingInsightSheet } from '../components/SpendingInsightSheet';
 
 interface MoMoHomeScreenProps {
   isPinned: boolean;
+  clipboardProduct: ShopeeProduct | null;
+  hasTuiThanTai: boolean;
+  momoBalance: number;
+  tuiThanTaiBalance: number;
+  confirmedCashbackTotal: number;
+  pendingCashbackTotal: number;
+  onConfirmSearchLink: (product: ShopeeProduct) => void;
+  onDismissClipboard: () => void;
+  onPinAndOpenHub: () => void;
   onOpenHub: () => void;
   onOpenReceipt: () => void;
   onOpenHistory: () => void;
   onOpenShopee: () => void;
 }
 
+function matchShopeeSearchLink(
+  query: string,
+  clipboardProduct: ShopeeProduct | null
+): ShopeeProduct | null {
+  const trimmed = query.trim();
+  if (!trimmed || !/shp\.ee|shopee\.vn|https?:\/\//i.test(trimmed)) {
+    return null;
+  }
+  const normalized = trimmed.toLowerCase();
+  const exact = SHOPEE_PRODUCTS.find(
+    (p) =>
+      normalized.includes(p.shortUrl.toLowerCase()) ||
+      normalized.includes(p.id.toLowerCase())
+  );
+  if (exact) return exact;
+  if (/shp\.ee|shopee\.vn/i.test(normalized)) {
+    return clipboardProduct ?? SHOPEE_PRODUCTS[4];
+  }
+  return null;
+}
+
 export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
   isPinned,
+  clipboardProduct,
+  hasTuiThanTai,
+  momoBalance,
+  tuiThanTaiBalance,
+  confirmedCashbackTotal,
+  pendingCashbackTotal,
+  onConfirmSearchLink,
+  onDismissClipboard,
+  onPinAndOpenHub,
   onOpenHub,
   onOpenReceipt,
   onOpenHistory,
   onOpenShopee,
 }) => {
   const [showBalances, setShowBalances] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSpendingOpen, setIsSpendingOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const payoutDestination = hasTuiThanTai ? 'Túi Thần Tài' : 'Ví MoMo';
+  const showHomeClipboardPill =
+    clipboardProduct !== null && !isSearchOpen && !isSpendingOpen;
+  const htmsBalanceBadge =
+    confirmedCashbackTotal > 0
+      ? `+${formatVnd(confirmedCashbackTotal)} HTMS`
+      : pendingCashbackTotal > 0
+      ? `+${formatVnd(pendingCashbackTotal)} chờ`
+      : null;
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      inputRef.current?.focus();
+    }
+  }, [isSearchOpen]);
+
+  const matchedProduct = matchShopeeSearchLink(searchQuery, clipboardProduct);
+  const searchSuggestions = [
+    {
+      label: 'Hoàn Tiền Mua Sắm',
+      subtitle: 'Mở HTMS Hub • Sàn TMĐT & Thương hiệu',
+      action: () => {
+        setIsSearchOpen(false);
+        setSearchQuery('');
+        onOpenHub();
+      },
+    },
+    {
+      label: 'Shopee',
+      subtitle: 'Mở ứng dụng Shopee Demo',
+      action: () => {
+        setIsSearchOpen(false);
+        setSearchQuery('');
+        onOpenShopee();
+      },
+    },
+    {
+      label: 'Lịch sử hoàn tiền',
+      subtitle: 'Theo dõi đơn đối soát & tiền về Ví',
+      action: () => {
+        setIsSearchOpen(false);
+        setSearchQuery('');
+        onOpenHistory();
+      },
+    },
+    {
+      label: 'Biên lai thanh toán',
+      subtitle: 'Xem lại giao dịch Shopee gần nhất',
+      action: () => {
+        setIsSearchOpen(false);
+        setSearchQuery('');
+        onOpenReceipt();
+      },
+    },
+  ].filter((item) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      item.label.toLowerCase().includes(q) ||
+      item.subtitle.toLowerCase().includes(q)
+    );
+  });
 
   const quickTopActions = [
     { label: 'Nạp/Rút', icon: ArrowDownUp, action: onOpenReceipt },
@@ -56,7 +171,7 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
   const primaryServices = [
     { label: 'Chuyển tiền', icon: Send, color: 'text-rose-500', action: onOpenReceipt },
     { label: 'Chuyển tiền Ngân hàng', icon: Landmark, color: 'text-sky-600', action: onOpenReceipt },
-    { label: 'Quản lý chi tiêu', icon: BookOpen, color: 'text-teal-500', action: onOpenHistory },
+    { label: 'Quản lý chi tiêu', icon: BookOpen, color: 'text-teal-500', action: () => setIsSpendingOpen(true) },
     { label: 'Nạp tiền điện thoại', icon: Smartphone, color: 'text-blue-600', action: onOpenReceipt },
     { label: 'Data 4G/5G', icon: Wifi, color: 'text-sky-500', action: onOpenReceipt },
     { label: 'Cộng đồng', icon: Monitor, color: 'text-momo-500', action: onOpenHub },
@@ -68,22 +183,27 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto no-scrollbar bg-[#F5F6F8] pb-4">
-      {/* Lime-green gradient top section matching MoMo Home */}
-      <div className="bg-gradient-to-b from-[#d8f398] via-[#ebf9cc] to-[#F5F6F8] pt-3 px-3.5 pb-2">
-        {/* Search bar + Bell (7) + Chat */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenHub}
-            className="flex-1 bg-white rounded-full px-3.5 py-2 flex items-center gap-2 shadow-sm border border-black/5 text-left active:scale-[0.99] transition"
-          >
+    <div className="relative flex-1 flex flex-col overflow-hidden bg-[#F5F6F8]">
+      <div
+        className={`flex-1 overflow-y-auto no-scrollbar ${
+          showHomeClipboardPill ? 'pb-24' : 'pb-4'
+        }`}
+      >
+        {/* Lime-green gradient top section matching MoMo Home */}
+        <div className="bg-gradient-to-b from-[#d8f398] via-[#ebf9cc] to-[#F5F6F8] pt-3 px-3.5 pb-2">
+          {/* Search bar + Bell (7) + Chat */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(true)}
+              className="flex-1 bg-white rounded-full px-3.5 py-2 flex items-center gap-2 shadow-sm border border-black/5 text-left active:scale-[0.99] transition"
+            >
             <div className="relative shrink-0 text-zinc-500">
               <Search className="w-4 h-4" />
               <Sparkles className="w-2.5 h-2.5 text-momo-500 absolute -top-1 -right-1" />
             </div>
             <span className="text-[12.5px] font-medium text-zinc-700 truncate">
-              MoMo mới - Trợ thủ Tài chính
+              Tìm dịch vụ hoặc dán link Shopee hoàn tiền
             </span>
           </button>
 
@@ -148,7 +268,11 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
             </button>
 
             <div className="grid grid-cols-3 gap-2 flex-1 min-w-0">
-              <div className="min-w-0">
+              <button
+                type="button"
+                onClick={onOpenHistory}
+                className="min-w-0 text-left"
+              >
                 <div className="flex items-center gap-1">
                   <span className="text-[11px] font-semibold text-zinc-700 truncate">
                     Ví MoMo
@@ -158,9 +282,14 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
                   </span>
                 </div>
                 <p className="text-[11px] font-bold text-zinc-800 mt-0.5 tracking-wider">
-                  {showBalances ? '2.450.000đ' : '********'}
+                  {showBalances ? formatVnd(momoBalance) : '********'}
                 </p>
-              </div>
+                {!hasTuiThanTai && htmsBalanceBadge && (
+                  <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold leading-none">
+                    {htmsBalanceBadge}
+                  </span>
+                )}
+              </button>
 
               <div className="min-w-0 border-l border-zinc-100 pl-2">
                 <div className="flex items-center gap-1">
@@ -173,30 +302,52 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
                 </p>
               </div>
 
-              <div className="min-w-0 border-l border-zinc-100 pl-2">
-                <div className="flex items-center gap-1">
-                  <span className="text-[11px] font-semibold text-zinc-700 truncate">
-                    Túi Thần Tài
-                  </span>
+              {hasTuiThanTai ? (
+                <button
+                  type="button"
+                  onClick={onOpenHistory}
+                  className="min-w-0 border-l border-zinc-100 pl-2 text-left"
+                >
+                  <div className="flex items-center gap-1">
+                    <span className="text-[11px] font-semibold text-zinc-700 truncate">
+                      Túi Thần Tài
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-bold text-zinc-800 mt-0.5 tracking-wider">
+                    {showBalances ? formatVnd(tuiThanTaiBalance) : '********'}
+                  </p>
+                  {htmsBalanceBadge && (
+                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold leading-none">
+                      {htmsBalanceBadge}
+                    </span>
+                  )}
+                </button>
+              ) : (
+                <div className="min-w-0 border-l border-zinc-100 pl-2">
+                  <div className="flex items-center gap-1">
+                    <span className="text-[11px] font-semibold text-zinc-700 truncate">
+                      Túi Thần Tài
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-medium text-zinc-400 mt-0.5">
+                    Chưa mở
+                  </p>
                 </div>
-                <p className="text-[11px] font-bold text-zinc-800 mt-0.5 tracking-wider">
-                  {showBalances ? '1.280.000đ' : '********'}
-                </p>
-              </div>
+              )}
             </div>
           </div>
 
           {/* Trung Tâm Tài Chính strip */}
           <button
             type="button"
-            onClick={onOpenHistory}
+            onClick={() => setIsSpendingOpen(true)}
             className="w-full bg-[#EEF6FF] hover:bg-[#E4F0FF] px-3 py-2 flex items-center justify-between text-left border-t border-sky-100 transition"
           >
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#0B69C7]">
-              <HandCoins className="w-3.5 h-3.5" />
-              <span>Trung Tâm Tài Chính của Khôi</span>
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#0B69C7] min-w-0">
+              <HandCoins className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Trung Tâm Tài Chính của Khôi</span>
             </span>
-            <ChevronRight className="w-4 h-4 text-[#0B69C7]" />
+            <ChevronRight className="w-4 h-4 text-[#0B69C7] shrink-0" />
           </button>
         </div>
       </div>
@@ -295,11 +446,8 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
           <button
             type="button"
             onClick={onOpenHub}
-            className="relative flex flex-col items-center gap-1.5 active:scale-95 transition group"
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition group"
           >
-            <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-momo-600 text-white text-[8px] font-bold whitespace-nowrap shadow-sm">
-              Đến 12%
-            </span>
             <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-300/80 flex items-center justify-center mt-1 shadow-sm group-hover:ring-2 group-hover:ring-momo-300 transition">
               <ShoppingBag className="w-5 h-5 text-emerald-600" strokeWidth={2.2} />
             </div>
@@ -368,10 +516,10 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
               Hoàn Tiền Mua Sắm
             </span>
             <p className="text-[15px] font-extrabold text-zinc-900 leading-tight">
-              Nhận quà Tiền mặt
+              Hoàn Tiền Mua Sắm
             </p>
             <p className="text-[11px] font-medium text-zinc-700 mt-0.5">
-              Mua Shopee, TikTok, Lazada hoàn ngay về Ví
+              Tự động hoàn về {payoutDestination} khi mua Shopee, TikTok, Lazada
             </p>
           </div>
           <div className="shrink-0 bg-momo-600 text-white px-2.5 py-1.5 rounded-full text-[10px] font-bold shadow">
@@ -379,6 +527,225 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
           </div>
         </button>
       </div>
+      </div>
+
+      {/* Home-Level Smart Clipboard Pill (Non-blocking, bypasses Hub) */}
+      {showHomeClipboardPill && clipboardProduct && (
+        <div className="absolute bottom-2.5 left-3 right-3 z-20 animate-slideUp">
+          <div className="w-full rounded-2xl bg-zinc-900 text-white px-3.5 py-2.5 shadow-xl border border-white/10 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onConfirmSearchLink(clipboardProduct)}
+              className="flex-1 flex items-center gap-2.5 min-w-0 text-left active:scale-[0.99] transition"
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[11.5px] font-bold leading-snug truncate">
+                  Phát hiện link Shopee: {clipboardProduct.shortTitle}
+                </p>
+                <p className="text-[10.5px] font-semibold text-emerald-300 truncate mt-0.5">
+                  Hoàn dự kiến {clipboardProduct.estimatedToastLabel} →{' '}
+                  {payoutDestination}
+                </p>
+              </div>
+              <span className="shrink-0 px-2.5 py-1 rounded-full bg-emerald-500 text-zinc-950 text-[10.5px] font-extrabold">
+                Mở Shopee →
+              </span>
+            </button>
+
+            <button
+              type="button"
+              aria-label="Đóng gợi ý link"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDismissClipboard();
+              }}
+              className="p-1 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Quản lý chi tiêu / Missed Cashback Insight Sheet */}
+      <SpendingInsightSheet
+        open={isSpendingOpen}
+        isPinned={isPinned}
+        hasTuiThanTai={hasTuiThanTai}
+        onClose={() => setIsSpendingOpen(false)}
+        onPinAndOpenHub={onPinAndOpenHub}
+        onOpenHub={onOpenHub}
+        onOpenHistory={onOpenHistory}
+      />
+
+      {/* MoMo Main Search Overlay (Original HTMS Direct Link Paste) */}
+      {isSearchOpen && (
+        <div className="absolute inset-0 z-30 bg-[#F5F6F8] flex flex-col animate-fadeIn">
+          {/* Search Input Header */}
+          <div className="shrink-0 bg-white px-3 pt-3 pb-2.5 border-b border-zinc-200/80 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsSearchOpen(false);
+                setSearchQuery('');
+              }}
+              aria-label="Đóng tìm kiếm"
+              className="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+
+            <div className="flex-1 bg-zinc-100 rounded-full px-3 py-1.5 flex items-center gap-2 border border-zinc-200/70 focus-within:border-momo-400 focus-within:bg-white transition">
+              <Search className="w-4 h-4 text-zinc-400 shrink-0" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Tìm dịch vụ hoặc dán link Shopee..."
+                className="w-full bg-transparent text-[12.5px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Xóa nội dung tìm kiếm"
+                  className="text-zinc-400 hover:text-zinc-600 shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3">
+            {/* Quick-Paste Helper when input is empty */}
+            {!searchQuery.trim() && (
+              <div className="bg-white rounded-2xl p-3 border border-zinc-200/80 shadow-sm">
+                <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wide mb-2">
+                  Dán nhanh vào thanh tìm kiếm
+                </p>
+                {clipboardProduct ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery(clipboardProduct.shortUrl)}
+                    className="w-full text-left rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 px-3 py-2 flex items-center justify-between gap-2 active:scale-[0.99] transition"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Clipboard className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[11.5px] font-bold text-emerald-900 truncate">
+                          Dán link vừa sao chép: {clipboardProduct.shortUrl}
+                        </p>
+                        <p className="text-[10.5px] text-emerald-700 truncate">
+                          {clipboardProduct.shortTitle}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[10.5px] font-bold text-emerald-700 shrink-0">
+                      Dán
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery(SHOPEE_PRODUCTS[4].shortUrl)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-momo-50 hover:bg-momo-100 border border-momo-200/80 px-3 py-1.5 text-[11.5px] font-bold text-momo-700 active:scale-[0.99] transition"
+                  >
+                    <Link2 className="w-3.5 h-3.5" />
+                    <span>Dán thử link Shopee mẫu</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Inline Link Confirmation Card (Original HTMS: no Hub needed) */}
+            {matchedProduct ? (
+              <div className="bg-white rounded-2xl p-4 border-2 border-momo-400 shadow-sm space-y-3 animate-fadeIn">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-momo-50 text-momo-700 text-[10.5px] font-bold">
+                  <Sparkles className="w-3 h-3" />
+                  <span>Hoàn Tiền Mua Sắm • Phát hiện link Shopee</span>
+                </div>
+
+                <div className="space-y-1">
+                  <p className="text-[14px] font-extrabold text-zinc-900 leading-snug">
+                    {matchedProduct.shortTitle}
+                  </p>
+                  <p className="text-[11.5px] text-zinc-500">
+                    {matchedProduct.shopName} • Giá{' '}
+                    <strong className="text-zinc-800">
+                      {formatVnd(matchedProduct.price)}
+                    </strong>
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold text-emerald-800">
+                      Ước tính hoàn tiền
+                    </p>
+                    <p className="text-[10.5px] text-emerald-700">
+                      {hasTuiThanTai
+                        ? 'Tự động cộng vào Túi Thần Tài'
+                        : 'Cộng vào Ví MoMo'}
+                    </p>
+                  </div>
+                  <span className="text-[15px] font-extrabold text-emerald-700">
+                    {matchedProduct.estimatedToastLabel}
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-1.5 font-medium">
+                  ⚠️ Không áp dụng đơn Livestream / Video
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSearchOpen(false);
+                    setSearchQuery('');
+                    onConfirmSearchLink(matchedProduct);
+                  }}
+                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-momo-600 to-momo-500 text-white text-[13px] font-bold shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.99] transition"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Xác nhận & Mở Shopee →</span>
+                </button>
+              </div>
+            ) : (
+              /* Standard MoMo Search Suggestions */
+              <div className="bg-white rounded-2xl border border-zinc-200/80 shadow-sm divide-y divide-zinc-100">
+                {searchSuggestions.length > 0 ? (
+                  searchSuggestions.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={item.action}
+                      className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-zinc-50 active:bg-zinc-100 transition"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-bold text-zinc-900 truncate">
+                          {item.label}
+                        </p>
+                        <p className="text-[11px] text-zinc-500 truncate">
+                          {item.subtitle}
+                        </p>
+                      </div>
+                      <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                    </button>
+                  ))
+                ) : (
+                  <div className="p-4 text-center text-[12px] text-zinc-500">
+                    Không tìm thấy dịch vụ phù hợp. Hãy thử dán link Shopee
+                    (vd: <span className="font-mono">https://vn.shp.ee/...</span>).
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

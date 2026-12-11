@@ -7,6 +7,8 @@ import {
   FastForward,
   RotateCcw,
   ArrowLeftRight,
+  HandCoins,
+  CheckCircle2,
 } from 'lucide-react';
 import { AppContext, Screen } from '../types';
 
@@ -20,8 +22,12 @@ interface DemoControlsProps {
   clipboardProductLabel?: string;
   onToggleClipboard: () => void;
   onFastForward48h: () => void;
+  onFastForwardPayout: () => void;
   onReset: () => void;
   stage1Count: number;
+  stage2Count: number;
+  hasTuiThanTai: boolean;
+  onToggleTuiThanTai: () => void;
 }
 
 const SCREEN_LABELS: { id: Screen; label: string }[] = [
@@ -42,8 +48,12 @@ export const DemoControls: React.FC<DemoControlsProps> = ({
   clipboardProductLabel,
   onToggleClipboard,
   onFastForward48h,
+  onFastForwardPayout,
   onReset,
   stage1Count,
+  stage2Count,
+  hasTuiThanTai,
+  onToggleTuiThanTai,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -189,6 +199,26 @@ export const DemoControls: React.FC<DemoControlsProps> = ({
 
             <button
               type="button"
+              onClick={onToggleTuiThanTai}
+              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-[12px] font-medium transition ${
+                hasTuiThanTai
+                  ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30'
+                  : 'bg-white/10 text-zinc-300 hover:bg-white/15'
+              }`}
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <HandCoins className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">
+                  Túi Thần Tài (Nhận hoàn tiền)
+                </span>
+              </span>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/30">
+                {hasTuiThanTai ? 'ON' : 'OFF'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 onFastForward48h();
                 setOpen(false);
@@ -203,6 +233,28 @@ export const DemoControls: React.FC<DemoControlsProps> = ({
                 Stage 2
               </span>
             </button>
+
+            {stage2Count > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  onFastForwardPayout();
+                  setOpen(false);
+                }}
+                className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-[12px] font-medium bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] transition shadow-sm"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    Chi trả hoàn tiền về{' '}
+                    {hasTuiThanTai ? 'Túi Thần Tài' : 'Ví'}
+                  </span>
+                </span>
+                <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-semibold shrink-0">
+                  Stage 3
+                </span>
+              </button>
+            )}
           </div>
         </div>
       )}

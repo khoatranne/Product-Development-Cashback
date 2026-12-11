@@ -15,6 +15,7 @@ import { MissingOrderSheet } from '../components/MissingOrderSheet';
 
 interface HistoryScreenProps {
   orders: CashbackOrder[];
+  hasTuiThanTai: boolean;
   onReportMissing: (orderId: string, orderCode: string) => void;
   onFastForward48h: () => void;
   onGoToHub: () => void;
@@ -23,6 +24,7 @@ interface HistoryScreenProps {
 
 export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   orders,
+  hasTuiThanTai,
   onReportMissing,
   onFastForward48h,
   onGoToHub,
@@ -31,6 +33,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   const [reportingOrder, setReportingOrder] = useState<CashbackOrder | null>(
     null
   );
+  const payoutDestination = hasTuiThanTai ? 'Túi Thần Tài' : 'Ví MoMo';
 
   const pendingTotal = orders
     .filter((o) => o.stage < 3)
@@ -100,7 +103,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
           </div>
           <div className="rounded-2xl bg-white/15 border border-white/20 p-3">
             <p className="text-[10px] text-white/80 font-medium">
-              Đã về Ví MoMo
+              {hasTuiThanTai ? 'Đã vào Túi Thần Tài' : 'Đã về Ví MoMo'}
             </p>
             <p className="text-[16px] font-extrabold text-emerald-200 mt-0.5">
               {formatVnd(confirmedWalletTotal)}
@@ -186,7 +189,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                     </p>
                   </div>
                   <p className="text-[11px] text-emerald-700 font-medium pl-5">
-                    Dự kiến tiền về Ví MoMo:{' '}
+                    Dự kiến tiền về {payoutDestination}:{' '}
                     <strong>{order.payoutDaysLeft ?? '30–60 ngày'}</strong>
                   </p>
                 </div>
@@ -196,7 +199,9 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                 <div className="rounded-xl bg-momo-50 border border-momo-200/70 px-3 py-2 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-momo-600 shrink-0" />
                   <p className="text-[12px] font-bold text-momo-800">
-                    Đã cộng +{formatVnd(order.cashbackAmount)} vào Ví MoMo
+                    {hasTuiThanTai
+                      ? `Đã tự động cộng +${formatVnd(order.cashbackAmount)} vào Túi Thần Tài`
+                      : `Đã cộng +${formatVnd(order.cashbackAmount)} vào Ví MoMo`}
                   </p>
                 </div>
               )}
@@ -247,7 +252,9 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                         : 'font-medium text-zinc-400'
                     }`}
                   >
-                    3. Tiền về Ví MoMo
+                    {hasTuiThanTai
+                      ? '3. Về Túi Thần Tài'
+                      : '3. Tiền về Ví MoMo'}
                     <span className="block text-[9px]">
                       {order.stage >= 3
                         ? 'Đã nhận'

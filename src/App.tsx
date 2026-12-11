@@ -32,6 +32,11 @@ import {
 
 const SHOPEE_STORE = LINK_MARKETPLACES[0];
 const DEFAULT_SHOPEE_PRODUCT = SHOPEE_PRODUCTS[4]; // Trimui Brick Game Pro
+const BASE_MOMO_BALANCE = 2450000;
+const BASE_TUI_THAN_TAI_BALANCE = 1280000;
+const SEEDED_CONFIRMED_CASHBACK = INITIAL_ORDERS.filter(
+  (o) => o.stage === 3
+).reduce((sum, o) => sum + o.cashbackAmount, 0);
 
 function getAppContext(screen: Screen): AppContext {
   if (screen === 'shopee') return 'shopee';
@@ -43,6 +48,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [lastMoMoScreen, setLastMoMoScreen] = useState<MoMoScreen>('home');
   const [isPinned, setIsPinned] = useState(false);
+  const [hasTuiThanTai, setHasTuiThanTai] = useState(true);
 
   // Dynamic clipboard & multi-product Shopee state
   const [clipboardProduct, setClipboardProduct] =
@@ -237,6 +243,22 @@ export function App() {
     });
   };
 
+  // Original HTMS behavior: paste a product link straight into MoMo search bar -> redirect straight back to Shopee
+  const handleConfirmSearchLink = (product: ShopeeProduct) => {
+    if (clipboardProduct?.id === product.id) {
+      setClipboardProduct(null);
+    }
+    setActiveStore(SHOPEE_STORE);
+    attachCashbackForProduct(product.id);
+    setSelectedShopeeProduct(product);
+    setShopeeView('pdp');
+
+    navigateWithTransition('shopee', {
+      label: 'Đã xác nhận link • Đang mở Shopee...',
+      afterSwitch: () => triggerShopeeOverlayToast(product),
+    });
+  };
+
   const handleAttachViaShareSheet = (product: ShopeeProduct) => {
     attachCashbackForProduct(product.id);
     triggerShopeeOverlayToast(product);
@@ -358,7 +380,7 @@ export function App() {
 
     const pushBody = `🎉 ${syncedStoreName} đã xác nhận đơn hàng! +${formatVnd(
       syncedAmount
-    )} đang chờ về Ví MoMo.`;
+    )} đang chờ về ${payoutDestination}.`;
 
     if (currentApp === 'momo') {
       navigateWithTransition('history', {
@@ -384,6 +406,39 @@ export function App() {
     }
   };
 
+  const handleFastForwardPayout = () => {
+    const stage2Orders = orders.filter((o) => o.stage === 2);
+    if (stage2Orders.length === 0) return;
+
+    const settledTotal = stage2Orders.reduce(
+      (sum, o) => sum + o.cashbackAmount,
+      0
+    );
+
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.stage === 2
+          ? {
+              ...o,
+              stage: 3,
+              createdAtLabel: 'Vừa chi trả',
+              payoutDaysLeft: undefined,
+            }
+          : o
+      )
+    );
+
+    triggerPush({
+      title: 'Hoàn Tiền Mua Sắm • MoMo',
+      body: hasTuiThanTai
+        ? `💰 +${formatVnd(settledTotal)} tiền hoàn đã tự động cộng vào Túi Thần Tài!`
+        : `💰 +${formatVnd(settledTotal)} tiền hoàn đã cộng vào Ví MoMo!`,
+      timeLabel: 'Bây giờ',
+      tone: 'success',
+      targetScreen: 'history',
+    });
+  };
+
   const handleReportMissing = (orderId: string, orderCode: string) => {
     setOrders((prev) =>
       prev.map((o) =>
@@ -403,6 +458,7 @@ export function App() {
     setScreen('home');
     setLastMoMoScreen('home');
     setIsPinned(false);
+    setHasTuiThanTai(true);
     setClipboardProduct(null);
     setAttachedProductIds([]);
     setShopeeView('feed');
@@ -424,7 +480,18 @@ export function App() {
     .filter((o) => o.stage === 3)
     .reduce((sum, o) => sum + o.cashbackAmount, 0);
 
+  const payoutDestination = hasTuiThanTai ? 'Túi Thần Tài' : 'Ví MoMo';
+  const newlySettledCashback = Math.max(
+    0,
+    confirmedCashbackTotal - SEEDED_CONFIRMED_CASHBACK
+  );
+  const momoBalance =
+    BASE_MOMO_BALANCE + (hasTuiThanTai ? 0 : newlySettledCashback);
+  const tuiThanTaiBalance =
+    BASE_TUI_THAN_TAI_BALANCE + (hasTuiThanTai ? newlySettledCashback : 0);
+
   const stage1Count = orders.filter((o) => o.stage === 1).length;
+  const stage2Count = orders.filter((o) => o.stage === 2).length;
   const pendingCount = orders.filter((o) => o.stage < 3).length;
 
   const showHtmsMiniBottomNav = screen === 'hub' || screen === 'history';
@@ -449,8 +516,12 @@ export function App() {
           )
         }
         onFastForward48h={handleFastForward48h}
+        onFastForwardPayout={handleFastForwardPayout}
         onReset={handleReset}
         stage1Count={stage1Count}
+        stage2Count={stage2Count}
+        hasTuiThanTai={hasTuiThanTai}
+        onToggleTuiThanTai={() => setHasTuiThanTai((v) => !v)}
       />
 
       {/* App Canvas Container */}
@@ -469,6 +540,15 @@ export function App() {
         {screen === 'home' && (
           <MoMoHomeScreen
             isPinned={isPinned}
+            clipboardProduct={clipboardProduct}
+            hasTuiThanTai={hasTuiThanTai}
+            momoBalance={momoBalance}
+            tuiThanTaiBalance={tuiThanTaiBalance}
+            confirmedCashbackTotal={confirmedCashbackTotal}
+            pendingCashbackTotal={pendingCashbackTotal}
+            onConfirmSearchLink={handleConfirmSearchLink}
+            onDismissClipboard={() => setClipboardProduct(null)}
+            onPinAndOpenHub={handlePinAndOpenHub}
             onOpenHub={() => navigateWithTransition('hub')}
             onOpenReceipt={() => navigateWithTransition('receipt')}
             onOpenHistory={() => navigateWithTransition('history')}
@@ -486,6 +566,7 @@ export function App() {
         {screen === 'receipt' && (
           <ReceiptScreen
             isPinned={isPinned}
+            hasTuiThanTai={hasTuiThanTai}
             onPinAndOpenHub={handlePinAndOpenHub}
             onJumpToHub={() => navigateWithTransition('hub')}
             onBackHome={() => navigateWithTransition('home')}
@@ -508,6 +589,7 @@ export function App() {
             onOpenHistory={() => navigateWithTransition('history')}
             pendingCashbackTotal={pendingCashbackTotal}
             confirmedCashbackTotal={confirmedCashbackTotal}
+            hasTuiThanTai={hasTuiThanTai}
             onBackHome={() => navigateWithTransition('home')}
           />
         )}
@@ -545,6 +627,7 @@ export function App() {
         {screen === 'history' && (
           <HistoryScreen
             orders={orders}
+            hasTuiThanTai={hasTuiThanTai}
             onReportMissing={handleReportMissing}
             onFastForward48h={handleFastForward48h}
             onGoToHub={() => navigateWithTransition('hub')}

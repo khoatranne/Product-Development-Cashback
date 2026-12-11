@@ -11,6 +11,7 @@ import {
 
 interface ReceiptScreenProps {
   isPinned: boolean;
+  hasTuiThanTai: boolean;
   onPinAndOpenHub: () => void;
   onJumpToHub: () => void;
   onBackHome: () => void;
@@ -18,6 +19,7 @@ interface ReceiptScreenProps {
 
 export const ReceiptScreen: React.FC<ReceiptScreenProps> = ({
   isPinned,
+  hasTuiThanTai,
   onPinAndOpenHub,
   onJumpToHub,
   onBackHome,
@@ -83,7 +85,9 @@ export const ReceiptScreen: React.FC<ReceiptScreenProps> = ({
               <p className="text-[12px] text-zinc-500 mt-1">
                 {isPinned
                   ? 'Đã ghim lối tắt HTMS ra Trang chủ • Chạm để mở Hub'
-                  : '1 chạm để ghim ra Trang chủ & nhận hoàn tiền đến 12%'}
+                  : hasTuiThanTai
+                  ? '1 chạm để ghim — đơn sau tự động hoàn về Túi Thần Tài'
+                  : '1 chạm để ghim — đơn sau tự động hoàn về Ví MoMo'}
               </p>
             </div>
             <ChevronRight className="w-5 h-5 text-momo-600 shrink-0 mt-1 group-hover:translate-x-0.5 transition" />

@@ -27,6 +27,7 @@ interface HubScreenProps {
   onOpenHistory: () => void;
   pendingCashbackTotal: number;
   confirmedCashbackTotal: number;
+  hasTuiThanTai: boolean;
   onBackHome: () => void;
 }
 
@@ -40,6 +41,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onOpenHistory,
   pendingCashbackTotal,
   confirmedCashbackTotal,
+  hasTuiThanTai,
   onBackHome,
 }) => {
   const clipboardActive = clipboardProduct !== null;
@@ -91,7 +93,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 )}
               </div>
               <p className="text-[12px] text-white/85 mt-0.5">
-                Chọn sàn hoặc chia sẻ link để tự động hoàn tiền về Ví
+                {hasTuiThanTai
+                  ? 'Chọn sàn hoặc chia sẻ link — hoàn tiền tự động vào Túi Thần Tài'
+                  : 'Chọn sàn hoặc chia sẻ link để tự động hoàn tiền về Ví'}
               </p>
             </div>
           </div>
@@ -113,7 +117,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               </div>
               <div className="border-l border-white/20 pl-3">
                 <p className="text-[10px] text-white/75 font-medium">
-                  Đã về Ví MoMo
+                  {hasTuiThanTai ? 'Đã vào Túi Thần Tài' : 'Đã về Ví MoMo'}
                 </p>
                 <p className="text-[15px] font-extrabold text-emerald-200 mt-0.5">
                   {formatVnd(confirmedCashbackTotal)}
@@ -244,7 +248,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400" />
                   </div>
                   <p className="text-[10px] font-medium text-emerald-700 mt-0.5">
-                    Hỗ trợ Chia sẻ link
+                    vd: {store.estimatedToastLabel}/đơn • Chia sẻ link
                   </p>
                 </div>
               </button>
@@ -286,7 +290,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   {brand.name}
                 </p>
                 <p className="text-[10px] text-zinc-500 mt-0.5">
-                  Mở trực tiếp • 0 popup
+                  vd: {brand.estimatedToastLabel}/đơn • 0 popup
                 </p>
               </button>
             ))}
