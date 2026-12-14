@@ -77,21 +77,21 @@ function getCardTheme(id: string): {
       return {
         bg: 'from-[#FFF3F3] via-white to-[#FFE0E0]',
         accent: '#CB1C22',
-        badgeText: 'Mở trực tiếp',
+        badgeText: 'Hoàn 48H',
         highlightTitle: 'Sạc nhanh & Phụ kiện Anker',
       };
     case 'beautybox':
       return {
         bg: 'from-[#FDF2F8] via-white to-[#FCE7F3]',
         accent: '#BE185D',
-        badgeText: 'Mở trực tiếp',
+        badgeText: 'Hoàn 48H',
         highlightTitle: 'Dưỡng da Hàn Quốc chính hãng',
       };
     case 'vascara':
       return {
         bg: 'from-[#F9FAFB] via-white to-[#F3E8FF]',
-        accent: '#1F2937',
-        badgeText: 'Mở trực tiếp',
+        accent: '#8B5CF6',
+        badgeText: 'Hoàn 48H',
         highlightTitle: 'Túi xách & Thời trang nữ',
       };
     case 'apple':
@@ -102,242 +102,509 @@ function getCardTheme(id: string): {
         highlightTitle: 'AirPods 4 & Hệ sinh thái Apple',
       };
     case 'agoda':
+      return {
+        bg: 'from-[#EFF6FF] via-white to-[#DBEAFE]',
+        accent: '#5392F9',
+        badgeText: 'Du lịch',
+        highlightTitle: 'Đặt phòng khách sạn toàn cầu',
+      };
     case 'traveloka':
+      return {
+        bg: 'from-[#EBF8FF] via-white to-[#BAE6FD]',
+        accent: '#0194F3',
+        badgeText: 'Du lịch',
+        highlightTitle: 'Vé máy bay & Khách sạn',
+      };
     case 'trip':
+      return {
+        bg: 'from-[#EFF6FF] via-white to-[#C7D2FE]',
+        accent: '#287DFA',
+        badgeText: 'Du lịch',
+        highlightTitle: 'Combo bay & Nghỉ dưỡng',
+      };
     case 'booking':
+      return {
+        bg: 'from-[#EEF2FF] via-white to-[#DBEAFE]',
+        accent: '#003580',
+        badgeText: 'Du lịch',
+        highlightTitle: 'Resort & Homestay giá tốt',
+      };
     case 'klook':
+      return {
+        bg: 'from-[#FFF3EB] via-white to-[#FED7AA]',
+        accent: '#FF5B00',
+        badgeText: 'Vui chơi',
+        highlightTitle: 'Vé công viên & Tour trải nghiệm',
+      };
     case 'vietnamairlines':
+      return {
+        bg: 'from-[#ECFEFF] via-white to-[#CFFAFE]',
+        accent: '#006885',
+        badgeText: 'Hàng không',
+        highlightTitle: 'Vé máy bay nội địa & Quốc tế',
+      };
     case 'vexere':
+      return {
+        bg: 'from-[#EFF6FF] via-white to-[#FEF08A]',
+        accent: '#2474E5',
+        badgeText: 'Xe khách',
+        highlightTitle: 'Vé xe Limousine & Giường nằm',
+      };
     case 'vinwonders':
       return {
-        bg: 'from-[#EFF8FF] via-white to-[#DBEAFE]',
-        accent: '#0284C7',
-        badgeText: 'Du lịch',
-        highlightTitle: 'Vé máy bay, Khách sạn & Tour',
+        bg: 'from-[#FFF7ED] via-white to-[#FED7AA]',
+        accent: '#EA580C',
+        badgeText: 'Giải trí',
+        highlightTitle: 'Vé VinWonders & Safari',
       };
     case 'cellphones':
+      return {
+        bg: 'from-[#FEF2F2] via-white to-[#FECACA]',
+        accent: '#D70018',
+        badgeText: 'Điện tử',
+        highlightTitle: 'Smartphone, Laptop & Âm thanh',
+      };
     case 'samsung':
+      return {
+        bg: 'from-[#EEF2FF] via-white to-[#C7D2FE]',
+        accent: '#1428A0',
+        badgeText: 'Điện tử',
+        highlightTitle: 'Galaxy Watch, TV & Điện thoại',
+      };
     case 'lg':
+      return {
+        bg: 'from-[#FDF2F8] via-white to-[#FBCFE8]',
+        accent: '#A50034',
+        badgeText: 'Điện tử',
+        highlightTitle: 'Màn hình UltraGear & Tủ lạnh',
+      };
     case 'dyson':
+      return {
+        bg: 'from-[#FAF5FF] via-white to-[#E9D5FF]',
+        accent: '#7E22CE',
+        badgeText: 'Gia dụng',
+        highlightTitle: 'Máy sấy tóc & Hút bụi Dyson',
+      };
     case 'electrolux':
+      return {
+        bg: 'from-[#EFF6FF] via-white to-[#CBD5E1]',
+        accent: '#011E41',
+        badgeText: 'Gia dụng',
+        highlightTitle: 'Nồi chiên & Máy giặt thông minh',
+      };
     case 'nordvpn':
+      return {
+        bg: 'from-[#EFF6FF] via-white to-[#BFDBFE]',
+        accent: '#4687FF',
+        badgeText: 'Bảo mật',
+        highlightTitle: 'VPN tốc độ cao đa thiết bị',
+      };
     case 'udemy':
       return {
-        bg: 'from-[#F5F7FF] via-white to-[#E0E7FF]',
-        accent: '#1D4ED8',
-        badgeText: 'Điện tử',
-        highlightTitle: 'Công nghệ, Gia dụng & Khóa học',
+        bg: 'from-[#FAF5FF] via-white to-[#E9D5FF]',
+        accent: '#A435F0',
+        badgeText: 'Học tập',
+        highlightTitle: 'Khóa học Lập trình & Thiết kế',
       };
     case 'adidas':
+      return {
+        bg: 'from-[#F4F4F5] via-white to-[#E4E4E7]',
+        accent: '#111111',
+        badgeText: 'Thời trang',
+        highlightTitle: 'Giày chạy bộ Ultraboost & Đồ tập',
+      };
     case 'nike':
+      return {
+        bg: 'from-[#F3F4F6] via-white to-[#FED7AA]',
+        accent: '#EA580C',
+        badgeText: 'Thời trang',
+        highlightTitle: 'Sneaker Air Force 1 & Running',
+      };
     case 'hm':
+      return {
+        bg: 'from-[#FEF2F2] via-white to-[#FECACA]',
+        accent: '#CC0000',
+        badgeText: 'Thời trang',
+        highlightTitle: 'Thời trang Casual & Linen',
+      };
     case 'bitis':
+      return {
+        bg: 'from-[#EFF6FF] via-white to-[#BFDBFE]',
+        accent: '#005BAC',
+        badgeText: 'Thời trang',
+        highlightTitle: "Biti's Hunter & Giày thể thao",
+      };
     case 'jockey':
       return {
-        bg: 'from-[#F9FAFB] via-white to-[#F3E8FF]',
+        bg: 'from-[#F4F4F5] via-white to-[#D4D4D8]',
         accent: '#18181B',
         badgeText: 'Thời trang',
-        highlightTitle: 'Giày sneaker & Thời trang chính hãng',
+        highlightTitle: 'Đồ mặc nhà & Cotton Active',
       };
     case 'pnj':
+      return {
+        bg: 'from-[#EFF6FF] via-white to-[#FEF3C7]',
+        accent: '#003A70',
+        badgeText: 'Trang sức',
+        highlightTitle: 'Trang sức Vàng Bạc & Kim cương',
+      };
     case 'dhc':
+      return {
+        bg: 'from-[#EFF6FF] via-white to-[#FDE68A]',
+        accent: '#003087',
+        badgeText: 'Sức khỏe',
+        highlightTitle: 'Vitamin & Thực phẩm bổ sung Nhật',
+      };
     case 'thefaceshop':
+      return {
+        bg: 'from-[#F0FDF4] via-white to-[#DCFCE7]',
+        accent: '#15803D',
+        badgeText: 'Làm đẹp',
+        highlightTitle: 'Skincare thiên nhiên Hàn Quốc',
+      };
     case 'oliveyoung':
+      return {
+        bg: 'from-[#F7FEE7] via-white to-[#D9F99D]',
+        accent: '#65A30D',
+        badgeText: 'Làm đẹp',
+        highlightTitle: 'Mặt nạ & Mỹ phẩm nội địa Hàn',
+      };
     case 'rohto':
     default:
       return {
-        bg: 'from-[#FDF2F8] via-white to-[#FCE7F3]',
-        accent: '#BE185D',
+        bg: 'from-[#F0F9FF] via-white to-[#BAE6FD]',
+        accent: '#0284C7',
         badgeText: 'Làm đẹp',
-        highlightTitle: 'Mỹ phẩm, Trang sức & Sức khỏe',
+        highlightTitle: 'Chống nắng Sunplay & Chăm sóc da',
       };
   }
 }
 
-const BrandVectorArt: React.FC<{ id: string }> = ({ id }) => {
+const BrandVectorArt: React.FC<{ id: string; accent: string }> = ({
+  id,
+  accent,
+}) => {
   switch (id) {
     case 'shopee':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="72" cy="50" r="38" fill="#FFD8CC" opacity="0.7" />
-          {/* Shopping Bag */}
-          <path
-            d="M36 34 C36 22, 54 22, 54 34"
-            fill="none"
-            stroke="#EE4D2D"
-            strokeWidth="4"
-            strokeLinecap="round"
-          />
-          <rect x="26" y="34" width="38" height="44" rx="7" fill="#EE4D2D" />
-          <path d="M38 56 Q45 50 52 56" fill="none" stroke="#FFF" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="72" cy="50" r="38" fill={accent} opacity="0.16" />
+          <path d="M36 34 C36 22, 54 22, 54 34" fill="none" stroke={accent} strokeWidth="4" strokeLinecap="round" />
+          <rect x="26" y="34" width="38" height="44" rx="7" fill={accent} />
           <circle cx="45" cy="48" r="3" fill="#FFF" />
-          {/* Retro Handheld Console */}
           <rect x="58" y="24" width="42" height="58" rx="8" fill="#27272A" stroke="#FFF" strokeWidth="2" />
           <rect x="64" y="30" width="30" height="22" rx="3" fill="#38BDF8" />
-          <path d="M70 41 L77 35 L84 41 L88 38" fill="none" stroke="#FFF" strokeWidth="2" strokeLinecap="round" />
-          <path d="M67 62 H75 M71 58 V66" stroke="#A1A1AA" strokeWidth="2.5" strokeLinecap="round" />
           <circle cx="88" cy="60" r="2.5" fill="#F43F5E" />
-          <circle cx="83" cy="65" r="2.5" fill="#FBBF24" />
         </svg>
       );
     case 'tiktok':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="68" cy="48" r="36" fill="#FCE7F3" opacity="0.9" />
-          {/* Cleanser / Serum Bottle */}
-          <rect x="44" y="34" width="34" height="48" rx="10" fill="#14B8A6" stroke="#0F766E" strokeWidth="2" />
+          <circle cx="68" cy="48" r="36" fill="#EC4899" opacity="0.15" />
+          <rect x="44" y="34" width="34" height="48" rx="10" fill="#14B8A6" stroke={accent} strokeWidth="2" />
           <rect x="52" y="22" width="18" height="12" rx="3" fill="#E2E8F0" />
-          <path d="M61 22 V15 H72" fill="none" stroke="#475569" strokeWidth="3" strokeLinecap="round" />
           <rect x="49" y="45" width="24" height="24" rx="4" fill="#FFF" opacity="0.9" />
-          <circle cx="61" cy="57" r="6" fill="#2DD4BF" />
-          {/* Sparkles */}
           <path d="M90 24 L93 31 L100 34 L93 37 L90 44 L87 37 L80 34 L87 31 Z" fill="#EC4899" />
-          <circle cx="32" cy="62" r="5" fill="#2DD4BF" opacity="0.6" />
         </svg>
       );
     case 'lazada':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="70" cy="48" r="38" fill="#E0E7FF" opacity="0.85" />
-          {/* Parcel Box */}
-          <rect x="28" y="40" width="44" height="38" rx="6" fill="#4F46E5" />
-          <path d="M28 52 H72" stroke="#818CF8" strokeWidth="3" />
+          <circle cx="70" cy="48" r="38" fill={accent} opacity="0.14" />
+          <rect x="28" y="40" width="44" height="38" rx="6" fill={accent} />
           <path d="M50 40 V52" stroke="#F43F5E" strokeWidth="5" />
-          {/* Wireless Mouse */}
-          <rect x="66" y="24" width="32" height="52" rx="16" fill="#F8FAFC" stroke="#1E1B4B" strokeWidth="2.5" />
-          <line x1="82" y1="24" x2="82" y2="44" stroke="#CBD5E1" strokeWidth="2" />
+          <rect x="66" y="24" width="32" height="52" rx="16" fill="#F8FAFC" stroke={accent} strokeWidth="2.5" />
           <rect x="79.5" y="31" width="5" height="9" rx="2.5" fill="#FF4F8B" />
         </svg>
       );
     case 'tiki':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="70" cy="48" r="38" fill="#DBEAFE" opacity="0.85" />
-          {/* Mechanical Keyboard */}
+          <circle cx="70" cy="48" r="38" fill={accent} opacity="0.16" />
           <rect x="24" y="42" width="76" height="34" rx="7" fill="#1E293B" stroke="#FFF" strokeWidth="2" />
-          <rect x="30" y="48" width="10" height="7" rx="1.5" fill="#38BDF8" />
-          <rect x="43" y="48" width="10" height="7" rx="1.5" fill="#F8FAFC" />
-          <rect x="56" y="48" width="10" height="7" rx="1.5" fill="#F8FAFC" />
-          <rect x="69" y="48" width="10" height="7" rx="1.5" fill="#F8FAFC" />
-          <rect x="82" y="48" width="12" height="7" rx="1.5" fill="#F59E0B" />
-          <rect x="30" y="59" width="14" height="7" rx="1.5" fill="#F8FAFC" />
-          <rect x="47" y="59" width="28" height="7" rx="1.5" fill="#38BDF8" />
-          <rect x="78" y="59" width="16" height="7" rx="1.5" fill="#F8FAFC" />
-          {/* Fast Badge */}
-          <circle cx="88" cy="28" r="13" fill="#1A94FF" />
+          <rect x="30" y="48" width="10" height="7" rx="1.5" fill={accent} />
+          <rect x="43" y="48" width="24" height="7" rx="1.5" fill="#F8FAFC" />
+          <rect x="47" y="59" width="28" height="7" rx="1.5" fill={accent} />
+          <circle cx="88" cy="28" r="13" fill={accent} />
           <path d="M89 20 L83 29 H88 L87 36 L94 27 H89 Z" fill="#FBBF24" />
         </svg>
       );
     case 'fpt':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="70" cy="48" r="36" fill="#FEE2E2" opacity="0.85" />
-          {/* 65W Fast Charger */}
-          <rect x="42" y="30" width="44" height="48" rx="9" fill="#FFF" stroke="#CB1C22" strokeWidth="2.5" />
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.14" />
+          <rect x="42" y="30" width="44" height="48" rx="9" fill="#FFF" stroke={accent} strokeWidth="2.5" />
           <rect x="52" y="18" width="6" height="12" rx="2" fill="#94A3B8" />
           <rect x="70" y="18" width="6" height="12" rx="2" fill="#94A3B8" />
-          <rect x="55" y="42" width="18" height="5" rx="2.5" fill="#1E293B" />
-          <path d="M66 51 L58 61 H64 L62 70 L72 59 H66 Z" fill="#F59E0B" />
+          <path d="M66 47 L58 58 H64 L62 68 L72 56 H66 Z" fill="#F59E0B" />
         </svg>
       );
     case 'beautybox':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="68" cy="48" r="36" fill="#FCE7F3" opacity="0.9" />
-          {/* Skincare Jar + Lipstick */}
-          <rect x="34" y="48" width="38" height="30" rx="8" fill="#F472B6" />
-          <rect x="32" y="40" width="42" height="10" rx="4" fill="#FFF" stroke="#DB2777" strokeWidth="2" />
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.15" />
+          <rect x="34" y="48" width="38" height="30" rx="8" fill={accent} />
+          <rect x="32" y="40" width="42" height="10" rx="4" fill="#FFF" stroke={accent} strokeWidth="2" />
           <rect x="78" y="40" width="18" height="38" rx="4" fill="#18181B" />
-          <path d="M81 40 V26 L93 22 V40 Z" fill="#E11D48" />
-          <path d="M48 22 L51 28 L57 30 L51 32 L48 38 L45 32 L39 30 L45 28 Z" fill="#F59E0B" />
+          <path d="M81 40 V26 L93 22 V40 Z" fill="#F43F5E" />
         </svg>
       );
     case 'vascara':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="70" cy="48" r="36" fill="#F3E8FF" opacity="0.85" />
-          {/* Handbag */}
-          <path d="M48 38 C48 20, 76 20, 76 38" fill="none" stroke="#1F2937" strokeWidth="4" strokeLinecap="round" />
-          <rect x="34" y="38" width="56" height="40" rx="10" fill="#1F2937" />
-          <path d="M34 46 L62 60 L90 46" fill="none" stroke="#D1D5DB" strokeWidth="2" />
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.16" />
+          <path d="M48 38 C48 20, 76 20, 76 38" fill="none" stroke={accent} strokeWidth="4" strokeLinecap="round" />
+          <rect x="34" y="38" width="56" height="40" rx="10" fill={accent} />
           <rect x="57" y="55" width="10" height="9" rx="2" fill="#FBBF24" />
         </svg>
       );
     case 'apple':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="70" cy="48" r="36" fill="#E4E4E7" opacity="0.8" />
-          {/* AirPods Case */}
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.12" />
           <rect x="38" y="30" width="52" height="46" rx="16" fill="#FFFFFF" stroke="#D4D4D8" strokeWidth="2.5" />
           <line x1="38" y1="45" x2="90" y2="45" stroke="#E4E4E7" strokeWidth="2" />
-          <rect x="56" y="42" width="16" height="5" rx="2.5" fill="#A1A1AA" />
           <circle cx="64" cy="57" r="2.5" fill="#22C55E" />
-          {/* Soundwaves */}
-          <path d="M96 36 Q104 48 96 60" fill="none" stroke="#52525B" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M102 30 Q113 48 102 66" fill="none" stroke="#A1A1AA" strokeWidth="2" strokeLinecap="round" />
+          <path d="M96 36 Q104 48 96 60" fill="none" stroke={accent} strokeWidth="2.5" strokeLinecap="round" />
         </svg>
       );
     case 'agoda':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.15" />
+          <rect x="36" y="24" width="44" height="54" rx="6" fill={accent} />
+          <rect x="44" y="32" width="10" height="10" rx="2" fill="#FFF" />
+          <rect x="62" y="32" width="10" height="10" rx="2" fill="#FFF" />
+          <rect x="44" y="48" width="10" height="10" rx="2" fill="#FFF" />
+          <rect x="62" y="48" width="10" height="10" rx="2" fill="#FFF" />
+          <circle cx="88" cy="64" r="10" fill="#F59E0B" />
+        </svg>
+      );
     case 'traveloka':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.16" />
+          <rect x="30" y="36" width="64" height="34" rx="8" fill={accent} />
+          <line x1="72" y1="36" x2="72" y2="70" stroke="#FFF" strokeWidth="2" strokeDasharray="3 3" />
+          <path d="M40 52 L58 46 L52 58 Z" fill="#FFF" />
+          <circle cx="85" cy="28" r="8" fill="#38BDF8" />
+        </svg>
+      );
     case 'trip':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="64" cy="50" r="30" fill={accent} opacity="0.16" />
+          <circle cx="60" cy="50" r="24" fill="none" stroke={accent} strokeWidth="2.5" />
+          <ellipse cx="60" cy="50" rx="11" ry="24" fill="none" stroke={accent} strokeWidth="2" />
+          <line x1="36" y1="50" x2="84" y2="50" stroke={accent} strokeWidth="2" />
+          <path d="M76 22 L98 18 L86 36 Z" fill="#F59E0B" />
+        </svg>
+      );
     case 'booking':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.14" />
+          <rect x="28" y="46" width="66" height="24" rx="5" fill={accent} />
+          <rect x="34" y="36" width="20" height="10" rx="4" fill="#93C5FD" />
+          <rect x="58" y="36" width="20" height="10" rx="4" fill="#93C5FD" />
+          <path d="M84 22 L87 28 L93 29 L88 33 L89 39 L84 36 L79 39 L80 33 L75 29 L81 28 Z" fill="#FBBF24" />
+        </svg>
+      );
     case 'klook':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.16" />
+          <circle cx="66" cy="48" r="24" fill="none" stroke={accent} strokeWidth="3" />
+          <circle cx="66" cy="24" r="5" fill="#F59E0B" />
+          <circle cx="90" cy="48" r="5" fill={accent} />
+          <circle cx="66" cy="72" r="5" fill="#EC4899" />
+          <circle cx="42" cy="48" r="5" fill="#0EA5E9" />
+          <path d="M56 76 L66 52 L76 76" fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
     case 'vietnamairlines':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.15" />
+          <path d="M26 56 L78 38 L98 44 L44 64 Z" fill={accent} />
+          <path d="M54 44 L46 24 L60 28 L66 42 Z" fill="#F59E0B" />
+          <circle cx="88" cy="64" r="6" fill="#FBBF24" />
+        </svg>
+      );
     case 'vexere':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.15" />
+          <rect x="34" y="24" width="52" height="50" rx="10" fill={accent} />
+          <rect x="40" y="30" width="40" height="20" rx="4" fill="#E0F2FE" />
+          <circle cx="44" cy="62" r="4" fill="#FACC15" />
+          <circle cx="76" cy="62" r="4" fill="#FACC15" />
+        </svg>
+      );
     case 'vinwonders':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="70" cy="48" r="36" fill="#DBEAFE" opacity="0.85" />
-          {/* Travel Suitcase */}
-          <rect x="46" y="20" width="22" height="14" rx="4" fill="none" stroke="#0284C7" strokeWidth="3" />
-          <rect x="34" y="32" width="46" height="48" rx="8" fill="#0EA5E9" />
-          <line x1="46" y1="32" x2="46" y2="80" stroke="#7DD3FC" strokeWidth="2.5" />
-          <line x1="68" y1="32" x2="68" y2="80" stroke="#7DD3FC" strokeWidth="2.5" />
-          {/* Airplane */}
-          <path d="M74 26 L98 20 L86 38 L82 32 Z" fill="#F59E0B" />
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.16" />
+          <rect x="36" y="44" width="16" height="32" fill={accent} />
+          <rect x="52" y="32" width="20" height="44" fill="#F97316" />
+          <rect x="72" y="44" width="16" height="32" fill={accent} />
+          <polygon points="34,44 44,28 54,44" fill="#FBBF24" />
+          <polygon points="50,32 62,14 74,32" fill="#EF4444" />
+          <polygon points="70,44 80,28 90,44" fill="#FBBF24" />
         </svg>
       );
     case 'cellphones':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill={accent} opacity="0.15" />
+          <rect x="42" y="20" width="40" height="60" rx="8" fill="#18181B" stroke={accent} strokeWidth="2.5" />
+          <rect x="47" y="27" width="30" height="42" rx="4" fill={accent} />
+          <circle cx="56" cy="36" r="4" fill="#FFF" />
+          <circle cx="56" cy="46" r="4" fill="#FFF" />
+        </svg>
+      );
     case 'samsung':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.14" />
+          <rect x="52" y="16" width="24" height="64" rx="6" fill={accent} opacity="0.7" />
+          <circle cx="64" cy="48" r="20" fill="#18181B" stroke={accent} strokeWidth="3" />
+          <path d="M64 38 V48 L71 52" fill="none" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
     case 'lg':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.15" />
+          <rect x="28" y="26" width="68" height="42" rx="6" fill="#18181B" stroke={accent} strokeWidth="2.5" />
+          <rect x="33" y="31" width="58" height="32" rx="3" fill={accent} opacity="0.85" />
+          <rect x="56" y="68" width="12" height="8" fill="#94A3B8" />
+          <rect x="44" y="76" width="36" height="4" rx="2" fill="#64748B" />
+        </svg>
+      );
     case 'dyson':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.15" />
+          <circle cx="58" cy="38" r="16" fill="#27272A" stroke={accent} strokeWidth="3" />
+          <circle cx="58" cy="38" r="7" fill="#FFF" />
+          <rect x="52" y="54" width="12" height="24" rx="4" fill={accent} />
+          <path d="M80 32 H96 M82 40 H98" stroke={accent} strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
     case 'electrolux':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.14" />
+          <rect x="38" y="24" width="48" height="54" rx="6" fill="#FFF" stroke={accent} strokeWidth="2.5" />
+          <circle cx="62" cy="54" r="15" fill={accent} opacity="0.15" stroke={accent} strokeWidth="3" />
+          <circle cx="48" cy="33" r="2.5" fill={accent} />
+          <rect x="64" y="31" width="14" height="4" rx="2" fill="#38BDF8" />
+        </svg>
+      );
     case 'nordvpn':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.16" />
+          <path d="M64 18 L92 30 V52 C92 68 78 78 64 82 C50 78 36 68 36 52 V30 Z" fill={accent} />
+          <path d="M46 58 L58 40 L66 50 L74 38 L84 58 Z" fill="#FFF" />
+        </svg>
+      );
     case 'udemy':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="70" cy="48" r="36" fill="#E0E7FF" opacity="0.85" />
-          {/* Laptop / Smart Monitor */}
-          <rect x="28" y="24" width="66" height="42" rx="6" fill="#1E293B" stroke="#FFF" strokeWidth="2" />
-          <rect x="34" y="30" width="54" height="30" rx="3" fill="#38BDF8" />
-          <path d="M20 70 H102 L96 78 H26 Z" fill="#94A3B8" />
-          <circle cx="88" cy="26" r="8" fill="#22C55E" />
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.16" />
+          <polygon points="64,22 98,38 64,54 30,38" fill={accent} />
+          <path d="M44 46 V62 C44 68 84 68 84 62 V46" fill="#7E22CE" />
+          <polygon points="60,34 70,39 60,44" fill="#FFF" />
         </svg>
       );
     case 'adidas':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.12" />
+          <path d="M28 66 L40 46 L50 66 Z" fill={accent} />
+          <path d="M48 66 L64 34 L74 66 Z" fill={accent} />
+          <path d="M68 66 L88 22 L98 66 Z" fill={accent} />
+        </svg>
+      );
     case 'nike':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.16" />
+          <path d="M26 64 C26 52, 44 46, 54 34 L72 44 C82 50, 96 52, 96 64 Z" fill="#18181B" />
+          <rect x="24" y="64" width="74" height="9" rx="4.5" fill={accent} />
+          <path d="M46 52 Q64 60 86 48" fill="none" stroke="#FFF" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
     case 'hm':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.15" />
+          <path d="M44 30 L56 24 L68 24 L80 30 L88 46 L76 50 L74 42 V74 H50 V42 L48 50 L36 46 Z" fill={accent} />
+          <circle cx="62" cy="30" r="6" fill="#FFF" />
+        </svg>
+      );
     case 'bitis':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.16" />
+          <path d="M28 62 C30 48, 48 44, 58 34 L76 46 C86 50, 94 54, 94 62 Z" fill={accent} />
+          <rect x="26" y="62" width="70" height="10" rx="5" fill="#FBBF24" />
+          <path d="M48 48 L66 48" stroke="#FFF" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
     case 'jockey':
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="70" cy="48" r="36" fill="#F3E8FF" opacity="0.85" />
-          {/* Sneaker */}
-          <path d="M26 64 C26 52, 44 46, 54 34 L72 44 C82 50, 96 52, 96 64 Z" fill="#18181B" />
-          <rect x="24" y="64" width="74" height="10" rx="5" fill="#FFF" stroke="#D4D4D8" strokeWidth="2" />
-          <line x1="48" y1="45" x2="58" y2="58" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="56" y1="42" x2="66" y2="55" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.12" />
+          <rect x="38" y="28" width="52" height="46" rx="8" fill={accent} />
+          <rect x="46" y="36" width="36" height="8" rx="4" fill="#FFF" />
+          <line x1="38" y1="54" x2="90" y2="54" stroke="#52525B" strokeWidth="2" />
         </svg>
       );
+    case 'pnj':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.14" />
+          <circle cx="64" cy="56" r="18" fill="none" stroke="#F59E0B" strokeWidth="5" />
+          <polygon points="64,20 76,30 64,42 52,30" fill="#38BDF8" stroke={accent} strokeWidth="2" />
+        </svg>
+      );
+    case 'dhc':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.14" />
+          <rect x="44" y="34" width="38" height="44" rx="8" fill={accent} />
+          <rect x="50" y="22" width="26" height="12" rx="3" fill="#FFF" stroke={accent} strokeWidth="2" />
+          <circle cx="63" cy="56" r="10" fill="#FBBF24" />
+        </svg>
+      );
+    case 'thefaceshop':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.16" />
+          <path d="M44 68 C44 40, 68 24, 88 26 C88 48, 72 68, 44 68 Z" fill={accent} />
+          <path d="M44 68 L74 38" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'oliveyoung':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.18" />
+          <ellipse cx="64" cy="50" rx="20" ry="26" fill={accent} />
+          <ellipse cx="64" cy="50" rx="9" ry="14" fill="#FFF" />
+          <circle cx="84" cy="28" r="6" fill="#F43F5E" />
+        </svg>
+      );
+    case 'rohto':
     default:
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
-          <circle cx="68" cy="48" r="36" fill="#FCE7F3" opacity="0.9" />
-          {/* Beauty Bottle + Sparkle */}
-          <rect x="40" y="34" width="38" height="44" rx="10" fill="#EC4899" />
-          <rect x="49" y="22" width="20" height="12" rx="3" fill="#FFF" stroke="#DB2777" strokeWidth="2" />
-          <rect x="48" y="46" width="22" height="18" rx="4" fill="#FFF" opacity="0.9" />
-          <path d="M88 22 L91 28 L97 30 L91 32 L88 38 L85 32 L79 30 L85 28 Z" fill="#F59E0B" />
+          <circle cx="68" cy="48" r="36" fill={accent} opacity="0.16" />
+          <rect x="44" y="32" width="36" height="46" rx="10" fill={accent} />
+          <rect x="54" y="20" width="16" height="12" rx="3" fill="#FFF" stroke={accent} strokeWidth="2" />
+          <circle cx="62" cy="54" r="9" fill="#FACC15" />
         </svg>
       );
   }
@@ -412,9 +679,9 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
   const roundedStart = Math.round(scrollPos);
 
   return (
-    <div className="relative px-3.5 mt-3 pb-4 overflow-hidden">
+    <div className="relative px-3.5 mt-3 pb-4 overflow-x-clip">
       {/* Ambient Blurred Mesh Orbs behind glass cards */}
-      <div className="pointer-events-none absolute -top-4 -left-10 w-48 h-48 rounded-full bg-[#FF9DBE]/25 blur-3xl" />
+      <div className="pointer-events-none absolute top-12 -left-10 w-48 h-48 rounded-full bg-[#FF9DBE]/22 blur-3xl" />
       <div className="pointer-events-none absolute top-32 -right-12 w-56 h-56 rounded-full bg-[#F95396]/15 blur-3xl" />
       <div className="pointer-events-none absolute bottom-6 left-6 w-52 h-52 rounded-full bg-[#A50064]/10 blur-3xl" />
 
@@ -610,11 +877,11 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
 
                         <div>
                           <div className="flex items-center gap-1">
-                            <p
-                              className="text-[15px] font-semibold leading-tight tracking-tight"
-                              style={{ color: theme.accent }}
-                            >
-                              Hoàn đến {store.cashbackRate}
+                            <p className="text-[15px] font-semibold leading-tight tracking-tight text-[#1E1C1C]">
+                              Hoàn đến{' '}
+                              <span style={{ color: theme.accent }}>
+                                {store.cashbackRate}
+                              </span>
                             </p>
                             <ArrowUpRight className="w-3.5 h-3.5 text-momo-600 opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
@@ -634,7 +901,7 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                         }}
                         className="relative z-10 w-[94px] shrink-0 p-1.5 flex items-center justify-center"
                       >
-                        <BrandVectorArt id={store.id} />
+                        <BrandVectorArt id={store.id} accent={theme.accent} />
                       </div>
                     </button>
                   );
