@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowUpRight, ChevronRight, Search, Zap, Sparkles, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Search, Zap, X } from 'lucide-react';
 import { DIRECT_BRANDS, LINK_MARKETPLACES } from '../data/mockData';
 import { StoreItem } from '../types';
 
@@ -223,7 +223,8 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [pressedId, setPressedId] = useState<string | null>(null);
+  const [scrollPos, setScrollPos] = useState(0);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
 
   const allStores = [...LINK_MARKETPLACES, ...DIRECT_BRANDS];
 
@@ -241,55 +242,63 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
     );
   });
 
+  const cardWidth = 256;
+  const cardGap = 12;
+  const step = cardWidth + cardGap;
+
+  useEffect(() => {
+    if (carouselRef.current) {
+      carouselRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+      setScrollPos(0);
+    }
+  }, [selectedCategory, searchQuery]);
+
+  const handleScroll = () => {
+    if (!carouselRef.current) return;
+    setScrollPos(carouselRef.current.scrollLeft / step);
+  };
+
   return (
-    <div className="relative px-3.5 mt-3 pb-4 overflow-hidden">
+    <div className="relative mt-3 pb-4 overflow-hidden">
       {/* Ambient Blurred Mesh Orbs behind glass cards */}
       <div className="pointer-events-none absolute -top-4 -left-10 w-48 h-48 rounded-full bg-[#FF9DBE]/25 blur-3xl" />
-      <div className="pointer-events-none absolute top-32 -right-12 w-56 h-56 rounded-full bg-[#F95396]/15 blur-3xl" />
+      <div className="pointer-events-none absolute top-28 -right-12 w-56 h-56 rounded-full bg-[#F95396]/15 blur-3xl" />
       <div className="pointer-events-none absolute bottom-6 left-6 w-52 h-52 rounded-full bg-[#A50064]/10 blur-3xl" />
 
       <div className="relative z-10">
-        {/* Section Header */}
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5">
-            <h2 className="text-[13.5px] font-semibold text-zinc-900">
-              Thương hiệu nổi bật
-            </h2>
-            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-white/80 backdrop-blur-md border border-pink-200/70 text-momo-700 text-[9.5px] font-medium shadow-xs">
-              <Sparkles className="w-2.5 h-2.5 text-[#F43381]" />
-              {allStores.length} đối tác
-            </span>
-          </div>
-          <span className="text-[10.5px] font-normal text-zinc-500 inline-flex items-center">
-            Chạm để mở
-            <ChevronRight className="w-3 h-3" />
-          </span>
+        {/* Clean Section Header */}
+        <div className="px-3.5 mb-2">
+          <h2 className="text-[14px] font-semibold text-zinc-900">
+            Thương hiệu
+          </h2>
         </div>
 
         {/* Frosted Glass Brand Search Bar */}
-        <div className="bg-white/75 backdrop-blur-xl rounded-full border border-white/90 ring-1 ring-pink-200/50 px-3 py-1.5 flex items-center gap-2 shadow-[0_4px_16px_rgba(165,0,100,0.06)] mb-2.5 focus-within:ring-momo-400 transition">
-          <Search className="w-3.5 h-3.5 text-momo-600 shrink-0" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm nhanh Shopee, TikTok, Lazada, Apple..."
-            className="flex-1 min-w-0 bg-transparent text-[12px] text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Xóa tìm kiếm"
-              className="text-zinc-400 hover:text-zinc-700"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
+        <div className="px-3.5 mb-2.5">
+          <div className="bg-white/75 backdrop-blur-xl rounded-full border border-white/90 ring-1 ring-pink-200/50 px-3 py-1.5 flex items-center gap-2 shadow-[0_4px_16px_rgba(165,0,100,0.06)] focus-within:ring-momo-400 transition">
+            <Search className="w-3.5 h-3.5 text-momo-600 shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm nhanh Shopee, TikTok, Lazada, Apple..."
+              className="flex-1 min-w-0 bg-transparent text-[12px] text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Xóa tìm kiếm"
+                className="text-zinc-400 hover:text-zinc-700"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Frosted Glass Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+        <div className="px-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
           {CATEGORIES.map((cat) => {
             const active = selectedCategory === cat.key;
             return (
@@ -309,80 +318,122 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
           })}
         </div>
 
-        {/* Interactive Frosted-Glass Brand Cards (multiple visible at once) */}
+        {/* Horizontal Sliding Parallax Glass Carousel (multiple cards visible) */}
         {visibleStores.length === 0 ? (
-          <div className="bg-white/70 backdrop-blur-xl rounded-2xl border border-white/90 p-5 text-center text-[12px] text-zinc-500 shadow-xs">
+          <div className="mx-3.5 bg-white/70 backdrop-blur-xl rounded-2xl border border-white/90 p-5 text-center text-[12px] text-zinc-500 shadow-xs">
             Không tìm thấy thương hiệu &ldquo;{searchQuery}&rdquo;.
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {visibleStores.map((store) => {
-              const theme = getCardTheme(store.id);
-              const isPressed = pressedId === store.id;
-              return (
-                <button
-                  key={store.id}
-                  type="button"
-                  onPointerDown={() => setPressedId(store.id)}
-                  onPointerUp={() => setPressedId(null)}
-                  onPointerLeave={() => setPressedId(null)}
-                  onClick={() => onSelectStore(store)}
-                  className={`group relative w-full text-left rounded-2xl bg-white/65 backdrop-blur-xl border border-white/90 ring-1 ring-pink-200/45 shadow-[0_8px_24px_rgba(30,28,28,0.06)] overflow-hidden flex items-stretch justify-between h-[96px] hover:bg-white/85 hover:ring-momo-300/80 hover:shadow-[0_12px_28px_rgba(165,0,100,0.10)] transition-all duration-300 ${
-                    isPressed ? 'scale-[0.97]' : 'hover:-translate-y-0.5'
-                  }`}
-                >
-                  {/* Subtle Brand Color Glass Tint */}
-                  <div
-                    className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${theme.bg} opacity-55 group-hover:opacity-75 transition-opacity duration-300`}
-                  />
+          <>
+            <div
+              ref={carouselRef}
+              onScroll={handleScroll}
+              className="flex items-center gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory px-3.5 py-2"
+            >
+              {visibleStores.map((store, idx) => {
+                const theme = getCardTheme(store.id);
+                const dist = idx - scrollPos;
+                const absDist = Math.min(1.5, Math.abs(dist));
+                const scale = 1 - absDist * 0.065;
+                const blurPx = absDist * 1.15;
+                const opacity = 1 - absDist * 0.22;
+                const parallaxArtX = dist * 16;
 
-                  {/* Top Glass Specular Highlight */}
-                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+                return (
+                  <button
+                    key={store.id}
+                    type="button"
+                    onClick={() => onSelectStore(store)}
+                    style={{
+                      width: `${cardWidth}px`,
+                      transform: `scale(${scale})`,
+                      opacity,
+                      filter: blurPx > 0.15 ? `blur(${blurPx}px)` : 'none',
+                    }}
+                    className="group relative shrink-0 snap-start text-left rounded-3xl bg-white/68 backdrop-blur-xl border border-white/90 ring-1 ring-pink-200/50 shadow-[0_10px_26px_rgba(30,28,28,0.07)] overflow-hidden flex items-stretch justify-between h-[112px] active:scale-[0.97] transition-[box-shadow] duration-200"
+                  >
+                    {/* Brand Glass Tint */}
+                    <div
+                      className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${theme.bg} opacity-60`}
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
 
-                  {/* Left Info */}
-                  <div className="relative z-10 flex-1 min-w-0 p-2.5 flex flex-col justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform duration-300"
-                        style={{ backgroundColor: store.brandColor }}
-                      >
-                        {store.shortLabel}
-                      </span>
-                      <span className="text-[12.5px] font-semibold text-zinc-900 truncate">
-                        {store.name}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded-full bg-white/80 backdrop-blur-sm border border-white text-[8.5px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0 shadow-2xs">
-                        <Zap className="w-2.5 h-2.5 text-momo-600" />
-                        {theme.badgeText}
-                      </span>
-                    </div>
-
-                    <div>
+                    {/* Left Info */}
+                    <div className="relative z-10 flex-1 min-w-0 p-3 flex flex-col justify-between">
                       <div className="flex items-center gap-1.5">
-                        <p
-                          className="text-[15.5px] font-semibold leading-tight tracking-tight"
-                          style={{ color: theme.accent }}
+                        <span
+                          className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0"
+                          style={{ backgroundColor: store.brandColor }}
                         >
-                          Hoàn đến {store.cashbackRate}
-                        </p>
-                        <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/80 text-zinc-500 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all duration-300">
-                          <ArrowUpRight className="w-3 h-3 text-momo-600" />
+                          {store.shortLabel}
+                        </span>
+                        <span className="text-[12.5px] font-semibold text-zinc-900 truncate">
+                          {store.name}
                         </span>
                       </div>
-                      <p className="text-[10.5px] font-normal text-zinc-600 truncate mt-0.5">
-                        {theme.highlightTitle} • vd {store.estimatedToastLabel}
-                      </p>
-                    </div>
-                  </div>
 
-                  {/* Right 2D Vector Highlight Graphic with Interactive Tilt */}
-                  <div className="relative z-10 w-[100px] shrink-0 p-1.5 flex items-center justify-center group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 ease-out">
-                    <BrandVectorArt id={store.id} />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                      <div>
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white/85 border border-white text-[8.5px] font-normal text-zinc-600 mb-1">
+                          <Zap className="w-2.5 h-2.5 text-momo-600" />
+                          {theme.badgeText}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <p
+                            className="text-[15px] font-semibold leading-tight tracking-tight"
+                            style={{ color: theme.accent }}
+                          >
+                            Hoàn đến {store.cashbackRate}
+                          </p>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-momo-600 opacity-70" />
+                        </div>
+                        <p className="text-[10px] font-normal text-zinc-600 truncate mt-0.5">
+                          {theme.highlightTitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right 2D Vector Art with Parallax Shift */}
+                    <div
+                      style={{
+                        transform: `translateX(${parallaxArtX}px)`,
+                      }}
+                      className="relative z-10 w-[96px] shrink-0 p-1.5 flex items-center justify-center"
+                    >
+                      <BrandVectorArt id={store.id} />
+                    </div>
+                  </button>
+                );
+              })}
+              <div className="w-14 shrink-0" aria-hidden="true" />
+            </div>
+
+            {/* Compact Quick-Access Brand Grid (see all brands at a glance) */}
+            <div className="px-3.5 mt-2">
+              <div className="bg-white/65 backdrop-blur-xl rounded-2xl border border-white/90 ring-1 ring-pink-100/70 p-2.5 grid grid-cols-4 gap-2 shadow-xs">
+                {visibleStores.map((store) => (
+                  <button
+                    key={`quick-${store.id}`}
+                    type="button"
+                    onClick={() => onSelectStore(store)}
+                    className="flex flex-col items-center gap-1 py-1.5 px-1 rounded-xl hover:bg-white/80 active:scale-95 transition"
+                  >
+                    <span
+                      className="w-8 h-8 rounded-xl text-white font-medium text-[10.5px] flex items-center justify-center shadow-xs"
+                      style={{ backgroundColor: store.brandColor }}
+                    >
+                      {store.shortLabel}
+                    </span>
+                    <span className="text-[10px] font-normal text-zinc-800 truncate max-w-full">
+                      {store.name}
+                    </span>
+                    <span className="text-[9px] font-medium text-momo-600 leading-none">
+                      {store.cashbackRate}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
         )}
       </div>
     </div>
