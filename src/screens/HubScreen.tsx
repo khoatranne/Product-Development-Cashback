@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ChevronRight,
   Link2,
   Clipboard,
   Pin,
@@ -8,7 +7,6 @@ import {
   ArrowLeft,
   MoreHorizontal,
   X,
-  Zap,
   PiggyBank,
 } from 'lucide-react';
 import { formatVnd } from '../data/mockData';
@@ -184,74 +182,20 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           </div>
         </div>
 
-        {/* Clean Stacked Feature Rows (like Cash back / Interest rows) */}
-        <div className="px-4 mt-3.5">
-          <div className="bg-white rounded-2xl border border-zinc-200/70 shadow-xs divide-y divide-zinc-100 overflow-hidden">
-            <button
-              type="button"
-              onClick={onOpenHistory}
-              className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-zinc-50/70 transition"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <Zap className="w-4 h-4 fill-white" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-zinc-900">
-                    Hoàn nhanh 48H
-                  </p>
-                  <p className="text-[11px] text-zinc-500 truncate">
-                    Chỉ áp dụng giỏ hàng thường (không Livestream)
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[12.5px] font-bold text-zinc-900">
-                  {formatVnd(pendingCashbackTotal)}
-                </span>
-                <ChevronRight className="w-4 h-4 text-zinc-400" />
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenHistory}
-              className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-zinc-50/70 transition"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-momo-50 border border-momo-200/70 text-momo-600 flex items-center justify-center shrink-0">
-                  <PiggyBank className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-zinc-900">
-                    {hasTuiThanTai
-                      ? 'Đang hoàn về Túi Thần Tài'
-                      : 'Sinh lời đến 4%/năm'}
-                  </p>
-                  <p className="text-[11px] text-zinc-500 truncate">
-                    {hasTuiThanTai
-                      ? 'Tiền hoàn tự động sinh lời mỗi ngày'
-                      : 'Nhận tiền hoàn trực tiếp vào Túi Thần Tài'}
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-            </button>
-          </div>
-
-          {attachedCount > 0 && !clipboardProduct && (
-            <div className="mt-2.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 px-3.5 py-2 text-[11.5px] font-semibold text-emerald-800 flex items-center justify-between">
+        {attachedCount > 0 && !clipboardProduct && (
+          <div className="px-4 mt-2.5">
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200/80 px-3.5 py-2 text-[11.5px] font-medium text-emerald-800 flex items-center justify-between">
               <span>
                 ✅ Đang bật hoàn tiền cho {attachedCount} sản phẩm Shopee
               </span>
-              <span className="text-[10px] text-emerald-700 font-bold">
+              <span className="text-[10px] text-emerald-700 font-semibold">
                 Mua là ghi nhận
               </span>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* Brand Highlight Sliding Card Deck (with right-side 2D vector art) */}
+        {/* Brand Highlight Multi-Card List (with search & 2D vector art) */}
         <BrandHighlightList onSelectStore={onSelectStore} />
       </div>
 

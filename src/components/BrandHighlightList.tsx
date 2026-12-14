@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Zap, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronRight, Search, Zap, Sparkles, X } from 'lucide-react';
 import { DIRECT_BRANDS, LINK_MARKETPLACES } from '../data/mockData';
 import { StoreItem } from '../types';
 
@@ -222,93 +222,74 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
   onSelectStore,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>('all');
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [dragX, setDragX] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const startXRef = useRef<number | null>(null);
-  const didSwipeRef = useRef(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const allStores = [...LINK_MARKETPLACES, ...DIRECT_BRANDS];
 
-  const visibleStores = allStores.filter((store) =>
-    selectedCategory === 'all'
-      ? true
-      : getBrandCategory(store.id) === selectedCategory
-  );
-
-  const count = visibleStores.length;
-  const safeActive = count > 0 ? activeIndex % count : 0;
-
-  const goNext = () => {
-    if (count <= 1) return;
-    setActiveIndex((i) => (i + 1) % count);
-  };
-
-  const goPrev = () => {
-    if (count <= 1) return;
-    setActiveIndex((i) => (i - 1 + count) % count);
-  };
-
-  const handleCategoryChange = (key: CategoryKey) => {
-    setSelectedCategory(key);
-    setActiveIndex(0);
-    setDragX(0);
-  };
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    startXRef.current = e.clientX;
-    didSwipeRef.current = false;
-    setIsDragging(true);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (startXRef.current === null) return;
-    const dx = e.clientX - startXRef.current;
-    if (Math.abs(dx) > 6) {
-      didSwipeRef.current = true;
-    }
-    setDragX(dx);
-  };
-
-  const handlePointerUp = () => {
-    if (startXRef.current === null) return;
-    if (dragX < -44) {
-      goNext();
-    } else if (dragX > 44) {
-      goPrev();
-    }
-    startXRef.current = null;
-    setIsDragging(false);
-    setDragX(0);
-  };
+  const visibleStores = allStores.filter((store) => {
+    const matchesCat =
+      selectedCategory === 'all' ||
+      getBrandCategory(store.id) === selectedCategory;
+    if (!matchesCat) return false;
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.trim().toLowerCase();
+    const theme = getCardTheme(store.id);
+    return (
+      store.name.toLowerCase().includes(q) ||
+      theme.highlightTitle.toLowerCase().includes(q)
+    );
+  });
 
   return (
-    <div className="px-4 mt-5">
+    <div className="px-3.5 mt-3">
       {/* Section Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5">
-          <h2 className="text-[13px] font-medium text-zinc-900">
+          <h2 className="text-[13.5px] font-semibold text-zinc-900">
             Thương hiệu nổi bật
           </h2>
-          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-momo-50 text-momo-700 text-[9px] font-normal">
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-momo-50 text-momo-700 text-[9.5px] font-medium">
             <Sparkles className="w-2.5 h-2.5" />
-            Ưu đãi hot
+            {allStores.length} đối tác
           </span>
         </div>
-        <span className="text-[10.5px] font-normal text-momo-600 inline-flex items-center">
-          {safeActive + 1}/{count} đối tác
+        <span className="text-[10.5px] font-normal text-zinc-500 inline-flex items-center">
+          Chạm để mở
+          <ChevronRight className="w-3 h-3" />
         </span>
       </div>
 
+      {/* Quick Brand Search Bar */}
+      <div className="bg-white rounded-full border border-zinc-200/90 px-3 py-1.5 flex items-center gap-2 shadow-xs mb-2.5">
+        <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Tìm nhanh Shopee, TikTok, Lazada, Apple..."
+          className="flex-1 min-w-0 bg-transparent text-[12px] text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            aria-label="Xóa tìm kiếm"
+            className="text-zinc-400 hover:text-zinc-700"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
       {/* Category Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
         {CATEGORIES.map((cat) => {
           const active = selectedCategory === cat.key;
           return (
             <button
               key={cat.key}
               type="button"
-              onClick={() => handleCategoryChange(cat.key)}
+              onClick={() => setSelectedCategory(cat.key)}
               className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap border transition ${
                 active
                   ? 'bg-momo-600 border-momo-600 text-white shadow-xs'
@@ -321,131 +302,60 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
         })}
       </div>
 
-      {/* Interactive Sliding Card Deck with Blur & Depth */}
-      <div
-        className="relative h-[182px] mt-10 select-none touch-pan-y"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-      >
-        {visibleStores.map((store, idx) => {
-          const offset = (idx - safeActive + count) % count;
-          const isFront = offset === 0;
-          const isVisible = offset <= 3;
-
-          if (!isVisible) return null;
-
-          const theme = getCardTheme(store.id);
-          const translateY = -offset * 18;
-          const scale = 1 - offset * 0.048;
-          const blurPx = isFront ? 0 : offset * 0.9;
-          const opacity = isFront ? 1 : Math.max(0.45, 1 - offset * 0.2);
-          const zIndex = 30 - offset;
-          const frontDragTransform = isFront
-            ? `translateX(${dragX}px) rotate(${dragX * 0.03}deg)`
-            : '';
-
-          return (
-            <button
-              key={store.id}
-              type="button"
-              onClick={() => {
-                if (didSwipeRef.current) return;
-                if (isFront) {
-                  onSelectStore(store);
-                } else {
-                  setActiveIndex(idx);
-                }
-              }}
-              style={{
-                zIndex,
-                opacity,
-                filter: blurPx > 0 ? `blur(${blurPx}px)` : 'none',
-                transform: `translateY(${translateY}px) scale(${scale}) ${frontDragTransform}`,
-                transition:
-                  isFront && isDragging
-                    ? 'none'
-                    : 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease, filter 320ms ease',
-              }}
-              className={`absolute inset-x-0 bottom-2 text-left rounded-3xl bg-gradient-to-r ${theme.bg} border border-zinc-200/90 shadow-[0_12px_28px_rgba(0,0,0,0.09)] overflow-hidden flex items-stretch justify-between h-[118px] cursor-pointer`}
-            >
-              {/* Left Info */}
-              <div className="flex-1 min-w-0 p-3 flex flex-col justify-between">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0"
-                    style={{ backgroundColor: store.brandColor }}
-                  >
-                    {store.shortLabel}
-                  </span>
-                  <span className="text-[12.5px] font-medium text-zinc-900 truncate">
-                    {store.name}
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-white/90 border border-zinc-200/80 text-[8.5px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
-                    <Zap className="w-2.5 h-2.5 text-momo-600" />
-                    {theme.badgeText}
-                  </span>
-                </div>
-
-                <div>
-                  <p
-                    className="text-[17px] font-semibold leading-tight tracking-tight"
-                    style={{ color: theme.accent }}
-                  >
-                    Hoàn đến {store.cashbackRate}
-                  </p>
-                  <p className="text-[10.5px] font-normal text-zinc-600 truncate mt-0.5">
-                    {theme.highlightTitle} • vd {store.estimatedToastLabel}
-                  </p>
-                </div>
-              </div>
-
-              {/* Right 2D Vector Highlight Graphic */}
-              <div className="w-[104px] shrink-0 p-1.5 flex items-center justify-center relative">
-                <BrandVectorArt id={store.id} />
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Deck Controls: Prev / Dots / Next */}
-      {count > 1 && (
-        <div className="mt-1 flex items-center justify-between px-1">
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Thẻ trước"
-            className="w-7 h-7 rounded-full bg-white border border-zinc-200 text-zinc-700 flex items-center justify-center shadow-xs active:scale-95 transition"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          <div className="flex items-center gap-1.5">
-            {visibleStores.map((s, idx) => (
+      {/* Multi-Brand Visible Card List (3-4 brands visible simultaneously) */}
+      {visibleStores.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 text-center text-[12px] text-zinc-500">
+          Không tìm thấy thương hiệu &ldquo;{searchQuery}&rdquo;.
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {visibleStores.map((store) => {
+            const theme = getCardTheme(store.id);
+            return (
               <button
-                key={s.id}
+                key={store.id}
                 type="button"
-                aria-label={s.name}
-                onClick={() => setActiveIndex(idx)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx === safeActive
-                    ? 'w-5 bg-momo-600'
-                    : 'w-1.5 bg-zinc-300 hover:bg-zinc-400'
-                }`}
-              />
-            ))}
-          </div>
+                onClick={() => onSelectStore(store)}
+                className={`w-full text-left rounded-2xl bg-gradient-to-r ${theme.bg} border border-zinc-200/80 shadow-xs overflow-hidden flex items-stretch justify-between h-[92px] hover:border-momo-300 active:scale-[0.99] transition`}
+              >
+                {/* Left Info */}
+                <div className="flex-1 min-w-0 p-2.5 flex flex-col justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0"
+                      style={{ backgroundColor: store.brandColor }}
+                    >
+                      {store.shortLabel}
+                    </span>
+                    <span className="text-[12.5px] font-semibold text-zinc-900 truncate">
+                      {store.name}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-white/90 border border-zinc-200/80 text-[8.5px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
+                      <Zap className="w-2.5 h-2.5 text-momo-600" />
+                      {theme.badgeText}
+                    </span>
+                  </div>
 
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Thẻ tiếp theo"
-            className="w-7 h-7 rounded-full bg-white border border-zinc-200 text-zinc-700 flex items-center justify-center shadow-xs active:scale-95 transition"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+                  <div>
+                    <p
+                      className="text-[15.5px] font-semibold leading-tight tracking-tight"
+                      style={{ color: theme.accent }}
+                    >
+                      Hoàn đến {store.cashbackRate}
+                    </p>
+                    <p className="text-[10.5px] font-normal text-zinc-600 truncate mt-0.5">
+                      {theme.highlightTitle} • vd {store.estimatedToastLabel}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right 2D Vector Highlight Graphic */}
+                <div className="w-[96px] shrink-0 p-1 flex items-center justify-center relative">
+                  <BrandVectorArt id={store.id} />
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
