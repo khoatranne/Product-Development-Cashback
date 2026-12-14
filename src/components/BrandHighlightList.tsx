@@ -350,6 +350,7 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [scrollPos, setScrollPos] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   const allStores = [...LINK_MARKETPLACES, ...DIRECT_BRANDS];
 
@@ -400,8 +401,12 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
   };
 
   const handleScroll = () => {
-    if (!scrollContainerRef.current) return;
-    setScrollPos(scrollContainerRef.current.scrollTop / SLOT_STEP);
+    if (rafRef.current !== null) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      if (!scrollContainerRef.current) return;
+      setScrollPos(scrollContainerRef.current.scrollTop / SLOT_STEP);
+    });
   };
 
   const roundedStart = Math.round(scrollPos);
@@ -500,139 +505,145 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
               height: `${viewportHeight}px`,
               WebkitOverflowScrolling: 'touch',
             }}
-            className="relative overflow-y-auto no-scrollbar snap-y snap-mandatory overscroll-y-contain"
+            className="relative overflow-y-auto no-scrollbar snap-y snap-proximity overscroll-y-contain"
           >
-            {/* Sticky Stage rendering the 3 active cards + upward & downward stacks */}
-            <div
-              style={{ height: `${viewportHeight}px` }}
-              className="sticky top-0 left-0 right-0 overflow-hidden"
-            >
-              {visibleStores.map((store, idx) => {
-                const pos = idx - scrollPos;
-                const theme = getCardTheme(store.id);
+            {/* Zero-height sticky stage so snap track starts at exact y = 0 */}
+            <div className="sticky top-0 left-0 right-0 h-0 overflow-visible z-10">
+              <div
+                style={{ height: `${viewportHeight}px` }}
+                className="relative overflow-hidden"
+              >
+                {visibleStores.map((store, idx) => {
+                  const pos = idx - scrollPos;
+                  // Virtualize: only mount cards near the visible 3-card window + stacks
+                  if (pos < -3.5 || pos > 5.5) return null;
 
-                let translateY = TOP_RESERVE;
-                let scale = 1;
-                let opacity = 1;
-                let blurPx = 0;
-                let zIndex = 30;
-                let interactive = true;
-                let stackKind: 'up' | 'down' | 'none' = 'none';
+                  const theme = getCardTheme(store.id);
 
-                if (pos < 0) {
-                  stackKind = 'up';
-                  const upDepth = -pos;
-                  const clamped = Math.min(upDepth, 3);
-                  translateY = TOP_RESERVE - clamped * 11;
-                  scale = 1 - clamped * 0.045;
-                  opacity =
-                    upDepth <= 3 ? Math.max(0.38, 1 - clamped * 0.22) : 0;
-                  blurPx = clamped * 1.1;
-                  zIndex = Math.round(24 - upDepth);
-                  interactive = upDepth <= 3;
-                } else if (pos <= 2) {
-                  translateY = TOP_RESERVE + pos * SLOT_STEP;
-                  scale = 1;
-                  opacity = 1;
-                  blurPx = 0;
-                  zIndex = 30;
-                } else {
-                  stackKind = 'down';
-                  const downDepth = pos - 2;
-                  const clamped = Math.min(downDepth, 3);
-                  translateY = TOP_RESERVE + 2 * SLOT_STEP + clamped * 12;
-                  scale = 1 - clamped * 0.045;
-                  opacity =
-                    downDepth <= 3 ? Math.max(0.38, 1 - clamped * 0.22) : 0;
-                  blurPx = clamped * 1.1;
-                  zIndex = Math.round(24 - downDepth);
-                  interactive = downDepth <= 3;
-                }
+                  let translateY = TOP_RESERVE;
+                  let scale = 1;
+                  let opacity = 1;
+                  let blurPx = 0;
+                  let zIndex = 30;
+                  let interactive = true;
+                  let stackKind: 'up' | 'down' | 'none' = 'none';
 
-                const inStack = stackKind !== 'none';
+                  if (pos < 0) {
+                    stackKind = 'up';
+                    const upDepth = -pos;
+                    const clamped = Math.min(upDepth, 3);
+                    translateY = TOP_RESERVE - clamped * 11;
+                    scale = 1 - clamped * 0.045;
+                    opacity =
+                      upDepth <= 3 ? Math.max(0.38, 1 - clamped * 0.22) : 0;
+                    blurPx = clamped * 0.9;
+                    zIndex = Math.round(24 - upDepth);
+                    interactive = upDepth <= 3;
+                  } else if (pos <= 2) {
+                    translateY = TOP_RESERVE + pos * SLOT_STEP;
+                    scale = 1;
+                    opacity = 1;
+                    blurPx = 0;
+                    zIndex = 30;
+                  } else {
+                    stackKind = 'down';
+                    const downDepth = pos - 2;
+                    const clamped = Math.min(downDepth, 3);
+                    translateY = TOP_RESERVE + 2 * SLOT_STEP + clamped * 12;
+                    scale = 1 - clamped * 0.045;
+                    opacity =
+                      downDepth <= 3 ? Math.max(0.38, 1 - clamped * 0.22) : 0;
+                    blurPx = clamped * 0.9;
+                    zIndex = Math.round(24 - downDepth);
+                    interactive = downDepth <= 3;
+                  }
 
-                return (
-                  <button
-                    key={store.id}
-                    type="button"
-                    disabled={!interactive}
-                    onClick={() => {
-                      if (stackKind === 'down') {
-                        scrollToIndex(roundedStart + 1);
-                      } else if (stackKind === 'up') {
-                        scrollToIndex(roundedStart - 1);
-                      } else {
-                        onSelectStore(store);
-                      }
-                    }}
-                    style={{
-                      height: `${CARD_H}px`,
-                      zIndex,
-                      opacity,
-                      filter: blurPx > 0.1 ? `blur(${blurPx}px)` : 'none',
-                      transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
-                    }}
-                    className="group absolute inset-x-0 top-0 text-left rounded-2xl bg-white/75 backdrop-blur-xl border border-white/90 ring-1 ring-pink-200/50 shadow-[0_8px_22px_rgba(30,28,28,0.07)] overflow-hidden flex items-stretch justify-between hover:bg-white/90 hover:ring-momo-300/80 active:scale-[0.98]"
-                  >
-                    {/* Brand Tint + Top Specular Highlight */}
-                    <div
-                      className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${theme.bg} opacity-60 group-hover:opacity-80 transition-opacity`}
-                    />
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+                  const inStack = stackKind !== 'none';
 
-                    {/* Left Info */}
-                    <div className="relative z-10 flex-1 min-w-0 p-2.5 flex flex-col justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0"
-                          style={{ backgroundColor: store.brandColor }}
-                        >
-                          {store.shortLabel}
-                        </span>
-                        <span className="text-[12.5px] font-semibold text-zinc-900 truncate">
-                          {store.name}
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded-full bg-white/85 border border-white text-[8.5px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
-                          <Zap className="w-2.5 h-2.5 text-momo-600" />
-                          {theme.badgeText}
-                        </span>
-                      </div>
-
-                      <div>
-                        <div className="flex items-center gap-1">
-                          <p
-                            className="text-[15px] font-semibold leading-tight tracking-tight"
-                            style={{ color: theme.accent }}
-                          >
-                            Hoàn đến {store.cashbackRate}
-                          </p>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-momo-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </div>
-                        <p className="text-[10.5px] font-normal text-zinc-600 truncate mt-0.5">
-                          {theme.highlightTitle} • vd {store.estimatedToastLabel}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Right 2D Vector Art with Slide Parallax */}
-                    <div
-                      style={{
-                        transform: inStack
-                          ? `translateY(${stackKind === 'down' ? 7 : -7}px) scale(0.9)`
-                          : 'translateY(0px) scale(1)',
-                        transition: 'transform 220ms ease-out',
+                  return (
+                    <button
+                      key={store.id}
+                      type="button"
+                      disabled={!interactive}
+                      onClick={() => {
+                        if (stackKind === 'down') {
+                          scrollToIndex(roundedStart + 1);
+                        } else if (stackKind === 'up') {
+                          scrollToIndex(roundedStart - 1);
+                        } else {
+                          onSelectStore(store);
+                        }
                       }}
-                      className="relative z-10 w-[94px] shrink-0 p-1.5 flex items-center justify-center"
+                      style={{
+                        height: `${CARD_H}px`,
+                        zIndex,
+                        opacity,
+                        filter: blurPx > 0.15 ? `blur(${blurPx}px)` : 'none',
+                        transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
+                        willChange: 'transform, opacity',
+                      }}
+                      className="group absolute inset-x-0 top-0 text-left rounded-2xl bg-white/85 backdrop-blur-md border border-white/90 ring-1 ring-pink-200/50 shadow-[0_6px_18px_rgba(30,28,28,0.06)] overflow-hidden flex items-stretch justify-between hover:bg-white hover:ring-momo-300/80 active:scale-[0.98]"
                     >
-                      <BrandVectorArt id={store.id} />
-                    </div>
-                  </button>
-                );
-              })}
+                      {/* Brand Tint + Top Specular Highlight */}
+                      <div
+                        className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${theme.bg} opacity-60`}
+                      />
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+
+                      {/* Left Info */}
+                      <div className="relative z-10 flex-1 min-w-0 p-2.5 flex flex-col justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0"
+                            style={{ backgroundColor: store.brandColor }}
+                          >
+                            {store.shortLabel}
+                          </span>
+                          <span className="text-[12.5px] font-semibold text-zinc-900 truncate">
+                            {store.name}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded-full bg-white/85 border border-white text-[8.5px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
+                            <Zap className="w-2.5 h-2.5 text-momo-600" />
+                            {theme.badgeText}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="flex items-center gap-1">
+                            <p
+                              className="text-[15px] font-semibold leading-tight tracking-tight"
+                              style={{ color: theme.accent }}
+                            >
+                              Hoàn đến {store.cashbackRate}
+                            </p>
+                            <ArrowUpRight className="w-3.5 h-3.5 text-momo-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                          <p className="text-[10.5px] font-normal text-zinc-600 truncate mt-0.5">
+                            {theme.highlightTitle} • vd{' '}
+                            {store.estimatedToastLabel}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Right 2D Vector Art with Slide Parallax */}
+                      <div
+                        style={{
+                          transform: inStack
+                            ? `translateY(${stackKind === 'down' ? 6 : -6}px) scale(0.92)`
+                            : 'translateY(0px) scale(1)',
+                        }}
+                        className="relative z-10 w-[94px] shrink-0 p-1.5 flex items-center justify-center"
+                      >
+                        <BrandVectorArt id={store.id} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Native Snap Scroll Track (creates smooth mobile/wheel scroll range) */}
-            {Array.from({ length: maxStart }).map((_, i) => (
+            {/* Snap Scroll Track starting at exact y = 0 */}
+            {Array.from({ length: maxStart + 1 }).map((_, i) => (
               <div
                 key={`snap-${i}`}
                 style={{ height: `${SLOT_STEP}px` }}
@@ -640,6 +651,13 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                 aria-hidden="true"
               />
             ))}
+            {maxStart > 0 && (
+              <div
+                style={{ height: `${Math.max(0, viewportHeight - SLOT_STEP)}px` }}
+                className="pointer-events-none"
+                aria-hidden="true"
+              />
+            )}
           </div>
         )}
       </div>
