@@ -11,7 +11,7 @@ import {
   Zap,
   PiggyBank,
 } from 'lucide-react';
-import { LINK_MARKETPLACES, formatVnd } from '../data/mockData';
+import { formatVnd } from '../data/mockData';
 import { StoreItem, ShopeeProduct } from '../types';
 import { BrandHighlightList } from '../components/BrandHighlightList';
 
@@ -251,42 +251,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           )}
         </div>
 
-        {/* Quick Marketplace Row (1-tap access) */}
-        <div className="px-4 mt-4">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-[13px] font-extrabold text-zinc-900">
-              Sàn TMĐT hỗ trợ chia sẻ link
-            </h2>
-            <span className="text-[11px] font-medium text-zinc-500">
-              Chạm để mở
-            </span>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {LINK_MARKETPLACES.map((store) => (
-              <button
-                key={store.id}
-                type="button"
-                onClick={() => onSelectStore(store)}
-                className="bg-white rounded-2xl py-2.5 px-1.5 border border-zinc-200/80 shadow-xs flex flex-col items-center gap-1.5 hover:border-momo-300 active:scale-95 transition"
-              >
-                <div
-                  className="w-9 h-9 rounded-xl text-white font-extrabold text-[12px] flex items-center justify-center shadow-xs"
-                  style={{ backgroundColor: store.brandColor }}
-                >
-                  {store.shortLabel}
-                </div>
-                <span className="text-[11px] font-bold text-zinc-900 truncate max-w-full">
-                  {store.name}
-                </span>
-                <span className="text-[9.5px] font-bold text-momo-600">
-                  {store.cashbackRate}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Brand Highlight Card List (with right-side 2D vector art) */}
+        {/* Brand Highlight Sliding Card Deck (with right-side 2D vector art) */}
         <BrandHighlightList onSelectStore={onSelectStore} />
       </div>
 

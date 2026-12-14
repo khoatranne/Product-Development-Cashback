@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronRight, Zap, Sparkles } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Zap, Sparkles } from 'lucide-react';
 import { DIRECT_BRANDS, LINK_MARKETPLACES } from '../data/mockData';
 import { StoreItem } from '../types';
 
@@ -222,6 +222,12 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
   onSelectStore,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>('all');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startXRef = useRef<number | null>(null);
+  const didSwipeRef = useRef(false);
+
   const allStores = [...LINK_MARKETPLACES, ...DIRECT_BRANDS];
 
   const visibleStores = allStores.filter((store) =>
@@ -229,6 +235,52 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
       ? true
       : getBrandCategory(store.id) === selectedCategory
   );
+
+  const count = visibleStores.length;
+  const safeActive = count > 0 ? activeIndex % count : 0;
+
+  const goNext = () => {
+    if (count <= 1) return;
+    setActiveIndex((i) => (i + 1) % count);
+  };
+
+  const goPrev = () => {
+    if (count <= 1) return;
+    setActiveIndex((i) => (i - 1 + count) % count);
+  };
+
+  const handleCategoryChange = (key: CategoryKey) => {
+    setSelectedCategory(key);
+    setActiveIndex(0);
+    setDragX(0);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    startXRef.current = e.clientX;
+    didSwipeRef.current = false;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (startXRef.current === null) return;
+    const dx = e.clientX - startXRef.current;
+    if (Math.abs(dx) > 6) {
+      didSwipeRef.current = true;
+    }
+    setDragX(dx);
+  };
+
+  const handlePointerUp = () => {
+    if (startXRef.current === null) return;
+    if (dragX < -44) {
+      goNext();
+    } else if (dragX > 44) {
+      goPrev();
+    }
+    startXRef.current = null;
+    setIsDragging(false);
+    setDragX(0);
+  };
 
   return (
     <div className="px-4 mt-5">
@@ -244,21 +296,20 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
           </span>
         </div>
         <span className="text-[10.5px] font-normal text-momo-600 inline-flex items-center">
-          {visibleStores.length} đối tác
-          <ChevronRight className="w-3 h-3" />
+          {safeActive + 1}/{count} đối tác
         </span>
       </div>
 
       {/* Category Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2">
         {CATEGORIES.map((cat) => {
           const active = selectedCategory === cat.key;
           return (
             <button
               key={cat.key}
               type="button"
-              onClick={() => setSelectedCategory(cat.key)}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition ${
+              onClick={() => handleCategoryChange(cat.key)}
+              className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap border transition ${
                 active
                   ? 'bg-momo-600 border-momo-600 text-white shadow-xs'
                   : 'bg-white border-zinc-200 text-zinc-600 hover:border-momo-200'
@@ -270,19 +321,57 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
         })}
       </div>
 
-      {/* Stacked Card List with Right-Side 2D Vector Highlight Art */}
-      <div className="space-y-2.5">
-        {visibleStores.map((store) => {
+      {/* Interactive Sliding Card Deck with Blur & Depth */}
+      <div
+        className="relative h-[182px] mt-10 select-none touch-pan-y"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        {visibleStores.map((store, idx) => {
+          const offset = (idx - safeActive + count) % count;
+          const isFront = offset === 0;
+          const isVisible = offset <= 3;
+
+          if (!isVisible) return null;
+
           const theme = getCardTheme(store.id);
+          const translateY = -offset * 18;
+          const scale = 1 - offset * 0.048;
+          const blurPx = isFront ? 0 : offset * 0.9;
+          const opacity = isFront ? 1 : Math.max(0.45, 1 - offset * 0.2);
+          const zIndex = 30 - offset;
+          const frontDragTransform = isFront
+            ? `translateX(${dragX}px) rotate(${dragX * 0.03}deg)`
+            : '';
+
           return (
             <button
               key={store.id}
               type="button"
-              onClick={() => onSelectStore(store)}
-              className={`w-full text-left rounded-2xl bg-gradient-to-r ${theme.bg} border border-zinc-200/80 shadow-sm overflow-hidden flex items-stretch justify-between min-h-[88px] hover:border-momo-300 active:scale-[0.99] transition`}
+              onClick={() => {
+                if (didSwipeRef.current) return;
+                if (isFront) {
+                  onSelectStore(store);
+                } else {
+                  setActiveIndex(idx);
+                }
+              }}
+              style={{
+                zIndex,
+                opacity,
+                filter: blurPx > 0 ? `blur(${blurPx}px)` : 'none',
+                transform: `translateY(${translateY}px) scale(${scale}) ${frontDragTransform}`,
+                transition:
+                  isFront && isDragging
+                    ? 'none'
+                    : 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease, filter 320ms ease',
+              }}
+              className={`absolute inset-x-0 bottom-2 text-left rounded-3xl bg-gradient-to-r ${theme.bg} border border-zinc-200/90 shadow-[0_12px_28px_rgba(0,0,0,0.09)] overflow-hidden flex items-stretch justify-between h-[118px] cursor-pointer`}
             >
               {/* Left Info */}
-              <div className="flex-1 min-w-0 p-2.5 flex flex-col justify-between">
+              <div className="flex-1 min-w-0 p-3 flex flex-col justify-between">
                 <div className="flex items-center gap-1.5">
                   <span
                     className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0"
@@ -290,7 +379,7 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                   >
                     {store.shortLabel}
                   </span>
-                  <span className="text-[12px] font-medium text-zinc-900 truncate">
+                  <span className="text-[12.5px] font-medium text-zinc-900 truncate">
                     {store.name}
                   </span>
                   <span className="px-1.5 py-0.5 rounded-full bg-white/90 border border-zinc-200/80 text-[8.5px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
@@ -299,9 +388,9 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                   </span>
                 </div>
 
-                <div className="mt-1">
+                <div>
                   <p
-                    className="text-[14px] font-medium leading-tight tracking-tight"
+                    className="text-[17px] font-semibold leading-tight tracking-tight"
                     style={{ color: theme.accent }}
                   >
                     Hoàn đến {store.cashbackRate}
@@ -313,13 +402,52 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
               </div>
 
               {/* Right 2D Vector Highlight Graphic */}
-              <div className="w-[96px] shrink-0 p-1 flex items-center justify-center relative">
+              <div className="w-[104px] shrink-0 p-1.5 flex items-center justify-center relative">
                 <BrandVectorArt id={store.id} />
               </div>
             </button>
           );
         })}
       </div>
+
+      {/* Deck Controls: Prev / Dots / Next */}
+      {count > 1 && (
+        <div className="mt-1 flex items-center justify-between px-1">
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Thẻ trước"
+            className="w-7 h-7 rounded-full bg-white border border-zinc-200 text-zinc-700 flex items-center justify-center shadow-xs active:scale-95 transition"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            {visibleStores.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-label={s.name}
+                onClick={() => setActiveIndex(idx)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === safeActive
+                    ? 'w-5 bg-momo-600'
+                    : 'w-1.5 bg-zinc-300 hover:bg-zinc-400'
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Thẻ tiếp theo"
+            className="w-7 h-7 rounded-full bg-white border border-zinc-200 text-zinc-700 flex items-center justify-center shadow-xs active:scale-95 transition"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 };
