@@ -12,6 +12,7 @@ import { HubScreen } from './screens/HubScreen';
 import { ShopeeScreen } from './screens/ShopeeScreen';
 import { BrandCheckoutScreen } from './screens/BrandCheckoutScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { InfoSettingsScreen } from './screens/InfoSettingsScreen';
 import {
   INITIAL_ORDERS,
   LINK_MARKETPLACES,
@@ -109,6 +110,7 @@ export function App() {
       nextScreen === 'home' ||
       nextScreen === 'receipt' ||
       nextScreen === 'hub' ||
+      nextScreen === 'htms-info' ||
       nextScreen === 'history'
     ) {
       setLastMoMoScreen(nextScreen);
@@ -494,7 +496,8 @@ export function App() {
   const stage2Count = orders.filter((o) => o.stage === 2).length;
   const pendingCount = orders.filter((o) => o.stage < 3).length;
 
-  const showHtmsMiniBottomNav = screen === 'hub' || screen === 'history';
+  const showHtmsMiniBottomNav =
+    screen === 'hub' || screen === 'history' || screen === 'htms-info';
 
   return (
     <PhoneFrame>
@@ -632,6 +635,22 @@ export function App() {
             onFastForward48h={handleFastForward48h}
             onGoToHub={() => navigateWithTransition('hub')}
             onBackHome={() => navigateWithTransition('home')}
+          />
+        )}
+
+        {/* Flow 5: HTMS General Info & Settings */}
+        {screen === 'htms-info' && (
+          <InfoSettingsScreen
+            hasTuiThanTai={hasTuiThanTai}
+            onGoToHub={() => navigateWithTransition('hub')}
+            onBackHome={() => navigateWithTransition('home')}
+            onOpenShopee={() => {
+              setActiveStore(SHOPEE_STORE);
+              setShopeeView('feed');
+              navigateWithTransition('shopee', {
+                label: 'Đang mở ứng dụng Shopee...',
+              });
+            }}
           />
         )}
 

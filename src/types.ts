@@ -2,11 +2,12 @@ export type Screen =
   | 'home'
   | 'receipt'
   | 'hub'
+  | 'htms-info'
   | 'shopee'
   | 'brand-checkout'
   | 'history';
 
-export type MoMoScreen = 'home' | 'receipt' | 'hub' | 'history';
+export type MoMoScreen = 'home' | 'receipt' | 'hub' | 'htms-info' | 'history';
 
 export type AppContext = 'momo' | 'shopee' | 'brand';
 

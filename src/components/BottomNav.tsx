@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Sparkles, Clock } from 'lucide-react';
+import { Home, Sparkles, Clock, Info } from 'lucide-react';
 import { Screen } from '../types';
 
 interface BottomNavProps {
@@ -22,11 +22,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'home', label: 'MoMo', icon: Home },
     { id: 'hub', label: 'HTMS', icon: Sparkles },
     { id: 'history', label: 'Lịch sử', icon: Clock, badge: pendingCount },
+    { id: 'htms-info', label: 'Thông tin', icon: Info },
   ];
 
   return (
-    <div className="pointer-events-none absolute bottom-2.5 left-0 right-0 flex justify-center px-6 z-20 safe-bottom">
-      <nav className="pointer-events-auto bg-white/95 backdrop-blur-md rounded-full border border-zinc-200/90 shadow-[0_6px_22px_rgba(0,0,0,0.1)] px-1.5 py-1 flex items-center gap-1">
+    <div className="pointer-events-none absolute bottom-2.5 left-0 right-0 flex justify-center px-3 z-20 safe-bottom">
+      <nav className="pointer-events-auto bg-white/95 backdrop-blur-md rounded-full border border-zinc-200/90 shadow-[0_6px_22px_rgba(0,0,0,0.1)] px-1.5 py-1 flex items-center gap-0.5">
         {items.map((item) => {
           const Icon = item.icon;
           const active = currentScreen === item.id;
@@ -35,7 +36,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`relative flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full transition active:scale-95 ${
+              className={`relative flex items-center justify-center gap-1 px-3 py-1.5 rounded-full transition active:scale-95 ${
                 active
                   ? 'bg-momo-600 text-white font-medium shadow-xs'
                   : 'text-zinc-600 hover:bg-zinc-100 font-normal'
