@@ -825,8 +825,6 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                     interactive = downDepth <= 3;
                   }
 
-                  const inStack = stackKind !== 'none';
-
                   return (
                     <button
                       key={store.id}
@@ -860,20 +858,13 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                       />
                       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
 
-                      {/* Left-Edge Half-Cutoff 2D Vector Art with Slide Parallax */}
-                      <div
-                        style={{
-                          transform: inStack
-                            ? `translateY(${stackKind === 'down' ? 6 : -6}px) scale(0.9)`
-                            : 'translateY(0px) scale(1)',
-                        }}
-                        className="pointer-events-none absolute -left-4 top-1 bottom-1 w-[74px] flex items-center justify-center z-10 opacity-95 overflow-hidden"
-                      >
+                      {/* Left-Edge Half-Cutoff 2D Vector Art (1:1 5:4 aspect, no scale jump) */}
+                      <div className="pointer-events-none absolute -left-5 top-1/2 -translate-y-1/2 w-[88px] h-[70px] flex items-center justify-center z-10 opacity-95">
                         <BrandVectorArt id={store.id} accent={theme.accent} />
                       </div>
 
-                      {/* Middle-Left Brand Info (clear of left graphic) */}
-                      <div className="relative z-10 flex-1 min-w-0 pl-[62px] pr-1.5 py-2.5 flex flex-col justify-between">
+                      {/* Middle-Left Brand Info (clear of left graphic on narrow 344px screens) */}
+                      <div className="relative z-10 flex-1 min-w-0 pl-[66px] pr-1.5 py-2.5 flex flex-col justify-between">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span
                             className="w-5 h-5 rounded-md text-white font-medium text-[8.5px] flex items-center justify-center shadow-xs shrink-0"
