@@ -897,21 +897,32 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                       </div>
 
                       {/* Right-Edge Huge Italic Cashback % Filling Card Height */}
-                      <div className="relative z-10 shrink-0 pr-3 pl-1 py-1.5 flex flex-col items-end justify-center text-right">
-                        <span className="text-[8.5px] font-medium uppercase tracking-wider text-zinc-500 leading-none mb-0.5">
-                          Hoàn đến
-                        </span>
-                        <span
-                          className={`font-bold italic leading-[0.9] tracking-[-0.04em] ${
-                            store.cashbackRate.length >= 6
-                              ? 'text-[27px]'
-                              : 'text-[34px]'
-                          }`}
-                          style={{ color: theme.accent }}
-                        >
-                          {store.cashbackRate}
-                        </span>
-                      </div>
+                      {(() => {
+                        const raw = store.cashbackRate;
+                        const maxPart = raw.includes('–')
+                          ? raw.split('–').pop()!
+                          : raw.includes('-')
+                            ? raw.split('-').pop()!
+                            : raw;
+                        const cleanRate = maxPart.replace(/\.00%$/, '%').replace(/(\.\d)0%$/, '$1%');
+                        return (
+                          <div className="relative z-10 shrink-0 pr-3 pl-1 py-1.5 flex flex-col items-end justify-center text-right">
+                            <span className="text-[8.5px] font-medium uppercase tracking-wider text-zinc-500 leading-none mb-0.5">
+                              Hoàn đến
+                            </span>
+                            <span
+                              className={`font-bold italic leading-[0.9] tracking-[-0.04em] ${
+                                cleanRate.length >= 5
+                                  ? 'text-[28px]'
+                                  : 'text-[34px]'
+                              }`}
+                              style={{ color: theme.accent }}
+                            >
+                              {cleanRate}
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </button>
                   );
                 })}
