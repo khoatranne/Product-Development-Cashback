@@ -105,23 +105,27 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
             </div>
           </header>
 
-          {/* Centerpiece Hero Summary Card (lots of negative space) */}
+          {/* Centerpiece Hero Summary Card (Mint-green gradient, left-aligned, calligraphy accent) */}
           <div className="px-3.5 mt-1.5">
-            <div className="rounded-3xl bg-white border border-[#F6BFD8] shadow-[0_10px_28px_rgba(216,45,139,0.09)] overflow-hidden">
-              <div className="px-5 pt-6 pb-5 flex flex-col items-center text-center">
-                <span className="text-[11.5px] font-normal text-zinc-500">
-                  Tổng hoàn dự kiến
-                </span>
+            <div className="rounded-3xl bg-gradient-to-br from-[#ECFDF5] via-[#F0FDF9] to-[#E0F2FE] border border-emerald-100/90 shadow-[0_10px_28px_rgba(13,148,136,0.08)] overflow-hidden">
+              <div className="px-5 pt-5 pb-4 flex flex-col items-start text-left">
+                <div className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-700">
+                  <span>Tổng</span>
+                  <span className="font-signature text-[22px] font-normal text-[#0D9488] leading-none">
+                    Tiền hoàn
+                  </span>
+                  <span>dự kiến</span>
+                </div>
 
                 <p className="mt-2 text-[38px] font-bold tracking-[-0.03em] text-[#1E1C1C] leading-none">
                   {formatVnd(expectedTotal)}
                 </p>
 
-                <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
-                  <span className="px-3 py-1 rounded-full bg-[#FFEFF4] border border-[#FEC8DC] text-[11px] font-medium text-[#A50064]">
+                <div className="mt-3.5 flex items-center gap-2 flex-wrap">
+                  <span className="px-3 py-1 rounded-full bg-white/85 border border-pink-200/70 text-[11px] font-medium text-[#A50064]">
                     Chờ duyệt: {formatVnd(pendingTotal)}
                   </span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-medium text-emerald-700">
+                  <span className="px-3 py-1 rounded-full bg-white/85 border border-emerald-200/80 text-[11px] font-medium text-[#0D9488]">
                     Đã hoàn: {formatVnd(confirmedWalletTotal)}
                   </span>
                 </div>
@@ -130,10 +134,10 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
               <button
                 type="button"
                 onClick={onGoToHub}
-                className="w-full px-4 py-2.5 bg-[#FFF6FA] border-t border-pink-100 flex items-center justify-between text-[11.5px]"
+                className="w-full px-4 py-2.5 bg-white/75 border-t border-emerald-100/80 flex items-center justify-between text-[11.5px]"
               >
                 <span className="inline-flex items-center gap-1.5 text-zinc-700">
-                  <PiggyBank className="w-4 h-4 text-[#F43381]" />
+                  <PiggyBank className="w-4 h-4 text-[#0D9488]" />
                   <span>
                     {hasTuiThanTai ? 'Túi Thần Tài đang bật' : 'Hoàn về Túi Thần Tài'}
                   </span>

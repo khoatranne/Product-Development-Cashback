@@ -175,43 +175,37 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             </div>
           </header>
 
-          {/* Centerpiece Hero Card (like Image 2 card + Image 1 spacing & bold amount) */}
+          {/* Centerpiece Hero Card (Mint-green gradient, left-aligned, calligraphy accent) */}
           <div className="px-3.5 mt-1.5">
-            <div className="rounded-3xl bg-white border border-[#F6BFD8] shadow-[0_10px_28px_rgba(216,45,139,0.10)] overflow-hidden">
-              <div className="relative px-5 pt-7 pb-6 overflow-hidden">
-                {/* Subtle pink wavy/radial glow */}
-                <div
-                  className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-72 h-44 rounded-full opacity-55 blur-2xl"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(249,83,150,0.18) 0%, rgba(255,255,255,0) 72%)',
-                  }}
-                />
-
-                <div className="relative z-10 flex flex-col items-center text-center">
-                  <div className="inline-flex items-center gap-1.5 text-[12px] font-normal text-zinc-500">
-                    <span>Số dư hoàn tiền của bạn</span>
-                    <span className="px-1.5 py-0.5 rounded bg-momo-600 text-white text-[8.5px] font-semibold leading-none">
+            <div className="rounded-3xl bg-gradient-to-br from-[#ECFDF5] via-[#F0FDF9] to-[#E0F2FE] border border-emerald-100/90 shadow-[0_10px_28px_rgba(13,148,136,0.08)] overflow-hidden">
+              <div className="relative px-5 pt-6 pb-5 overflow-hidden">
+                <div className="relative z-10 flex flex-col items-start text-left">
+                  <div className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-700">
+                    <span>Số dư</span>
+                    <span className="font-signature text-[22px] font-normal text-[#0D9488] leading-none">
+                      Tiền hoàn
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-momo-600 text-white text-[8.5px] font-semibold leading-none ml-0.5">
                       mo
                     </span>
                   </div>
 
-                  <p className="mt-3 text-[42px] font-bold tracking-[-0.03em] text-[#1E1C1C] leading-none">
+                  <p className="mt-2.5 text-[40px] font-bold tracking-[-0.03em] text-[#1E1C1C] leading-none">
                     {formatVnd(confirmedCashbackTotal)}
                   </p>
 
                   <button
                     type="button"
                     onClick={onOpenHistory}
-                    className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFEFF4] border border-[#FEC8DC] text-[11.5px] font-medium text-[#A50064] active:scale-95 transition"
+                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-emerald-200/80 text-[11.5px] font-medium text-[#0D9488] active:scale-95 transition"
                   >
                     <span>
                       Đang chờ đối soát: {formatVnd(pendingCashbackTotal)}
                     </span>
                   </button>
 
-                  {/* Greyish Link Entry + Paste Button (removed Lịch sử hoàn button) */}
-                  <div className="mt-5 w-full bg-[#F1F2F6] border border-zinc-200/80 rounded-2xl p-1.5 flex items-center gap-2">
+                  {/* Greyish Link Entry + Paste Button */}
+                  <div className="mt-4 w-full bg-white/85 border border-emerald-100 rounded-2xl p-1.5 flex items-center gap-2 shadow-2xs">
                     <Link2 className="w-4 h-4 text-zinc-400 ml-2 shrink-0" />
                     <input
                       type="text"
@@ -245,14 +239,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                 </div>
               </div>
 
-              {/* Bottom Strip matching Image 2 card */}
+              {/* Bottom Strip */}
               <button
                 type="button"
                 onClick={onOpenHistory}
-                className="w-full px-4 py-2.5 bg-[#FFF6FA] border-t border-pink-100 flex items-center justify-between gap-2 text-left"
+                className="w-full px-4 py-2.5 bg-white/75 border-t border-emerald-100/80 flex items-center justify-between gap-2 text-left"
               >
                 <span className="inline-flex items-center gap-1.5 text-[11.5px] font-normal text-zinc-700 truncate">
-                  <PiggyBank className="w-4 h-4 text-[#F43381] shrink-0" />
+                  <PiggyBank className="w-4 h-4 text-[#0D9488] shrink-0" />
                   <span className="truncate">
                     {hasTuiThanTai
                       ? 'Đang tự động sinh lời tại Túi Thần Tài'
