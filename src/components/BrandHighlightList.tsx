@@ -1,0 +1,325 @@
+import React, { useState } from 'react';
+import { ChevronRight, Zap, Sparkles } from 'lucide-react';
+import { DIRECT_BRANDS, LINK_MARKETPLACES } from '../data/mockData';
+import { StoreItem } from '../types';
+
+interface BrandHighlightListProps {
+  onSelectStore: (store: StoreItem) => void;
+}
+
+type CategoryKey = 'all' | 'ecommerce' | 'tech' | 'beauty' | 'fashion';
+
+const CATEGORIES: { key: CategoryKey; label: string }[] = [
+  { key: 'all', label: 'Tất cả' },
+  { key: 'ecommerce', label: 'Thương Mại Điện Tử' },
+  { key: 'tech', label: 'Điện Tử' },
+  { key: 'beauty', label: 'Làm Đẹp' },
+  { key: 'fashion', label: 'Thời Trang' },
+];
+
+function getBrandCategory(id: string): CategoryKey {
+  if (id === 'fpt' || id === 'apple') return 'tech';
+  if (id === 'beautybox') return 'beauty';
+  if (id === 'vascara') return 'fashion';
+  return 'ecommerce';
+}
+
+function getCardTheme(id: string): {
+  bg: string;
+  accent: string;
+  badgeText: string;
+  highlightTitle: string;
+} {
+  switch (id) {
+    case 'shopee':
+      return {
+        bg: 'from-[#FFF4F0] via-white to-[#FFE4D9]',
+        accent: '#EE4D2D',
+        badgeText: 'Hoàn nhanh 48H',
+        highlightTitle: 'Siêu Sale Điện Tử & Gaming',
+      };
+    case 'tiktok':
+      return {
+        bg: 'from-[#F8FAFC] via-white to-[#FFE4F0]',
+        accent: '#111827',
+        badgeText: 'Hoàn nhanh 48H',
+        highlightTitle: 'Skincare & Mỹ phẩm chính hãng',
+      };
+    case 'lazada':
+      return {
+        bg: 'from-[#F2F4FF] via-white to-[#E2E7FF]',
+        accent: '#0F146D',
+        badgeText: 'Chia sẻ link',
+        highlightTitle: 'Phụ kiện Tech & Văn phòng',
+      };
+    case 'tiki':
+      return {
+        bg: 'from-[#EFF8FF] via-white to-[#D9EEFF]',
+        accent: '#1A94FF',
+        badgeText: 'Giao nhanh 2H',
+        highlightTitle: 'Bàn phím cơ & Đồ công nghệ',
+      };
+    case 'fpt':
+      return {
+        bg: 'from-[#FFF3F3] via-white to-[#FFE0E0]',
+        accent: '#CB1C22',
+        badgeText: 'Mở trực tiếp',
+        highlightTitle: 'Sạc nhanh & Phụ kiện Anker',
+      };
+    case 'beautybox':
+      return {
+        bg: 'from-[#FDF2F8] via-white to-[#FCE7F3]',
+        accent: '#BE185D',
+        badgeText: 'Mở trực tiếp',
+        highlightTitle: 'Dưỡng da Hàn Quốc chính hãng',
+      };
+    case 'vascara':
+      return {
+        bg: 'from-[#F9FAFB] via-white to-[#F3E8FF]',
+        accent: '#1F2937',
+        badgeText: 'Mở trực tiếp',
+        highlightTitle: 'Túi xách & Thời trang nữ',
+      };
+    case 'apple':
+    default:
+      return {
+        bg: 'from-[#F4F4F5] via-white to-[#E4E4E7]',
+        accent: '#18181B',
+        badgeText: 'Mở trực tiếp',
+        highlightTitle: 'AirPods 4 & Hệ sinh thái Apple',
+      };
+  }
+}
+
+const BrandVectorArt: React.FC<{ id: string }> = ({ id }) => {
+  switch (id) {
+    case 'shopee':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="72" cy="50" r="38" fill="#FFD8CC" opacity="0.7" />
+          {/* Shopping Bag */}
+          <path
+            d="M36 34 C36 22, 54 22, 54 34"
+            fill="none"
+            stroke="#EE4D2D"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <rect x="26" y="34" width="38" height="44" rx="7" fill="#EE4D2D" />
+          <path d="M38 56 Q45 50 52 56" fill="none" stroke="#FFF" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="45" cy="48" r="3" fill="#FFF" />
+          {/* Retro Handheld Console */}
+          <rect x="58" y="24" width="42" height="58" rx="8" fill="#27272A" stroke="#FFF" strokeWidth="2" />
+          <rect x="64" y="30" width="30" height="22" rx="3" fill="#38BDF8" />
+          <path d="M70 41 L77 35 L84 41 L88 38" fill="none" stroke="#FFF" strokeWidth="2" strokeLinecap="round" />
+          <path d="M67 62 H75 M71 58 V66" stroke="#A1A1AA" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="88" cy="60" r="2.5" fill="#F43F5E" />
+          <circle cx="83" cy="65" r="2.5" fill="#FBBF24" />
+        </svg>
+      );
+    case 'tiktok':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill="#FCE7F3" opacity="0.9" />
+          {/* Cleanser / Serum Bottle */}
+          <rect x="44" y="34" width="34" height="48" rx="10" fill="#14B8A6" stroke="#0F766E" strokeWidth="2" />
+          <rect x="52" y="22" width="18" height="12" rx="3" fill="#E2E8F0" />
+          <path d="M61 22 V15 H72" fill="none" stroke="#475569" strokeWidth="3" strokeLinecap="round" />
+          <rect x="49" y="45" width="24" height="24" rx="4" fill="#FFF" opacity="0.9" />
+          <circle cx="61" cy="57" r="6" fill="#2DD4BF" />
+          {/* Sparkles */}
+          <path d="M90 24 L93 31 L100 34 L93 37 L90 44 L87 37 L80 34 L87 31 Z" fill="#EC4899" />
+          <circle cx="32" cy="62" r="5" fill="#2DD4BF" opacity="0.6" />
+        </svg>
+      );
+    case 'lazada':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="38" fill="#E0E7FF" opacity="0.85" />
+          {/* Parcel Box */}
+          <rect x="28" y="40" width="44" height="38" rx="6" fill="#4F46E5" />
+          <path d="M28 52 H72" stroke="#818CF8" strokeWidth="3" />
+          <path d="M50 40 V52" stroke="#F43F5E" strokeWidth="5" />
+          {/* Wireless Mouse */}
+          <rect x="66" y="24" width="32" height="52" rx="16" fill="#F8FAFC" stroke="#1E1B4B" strokeWidth="2.5" />
+          <line x1="82" y1="24" x2="82" y2="44" stroke="#CBD5E1" strokeWidth="2" />
+          <rect x="79.5" y="31" width="5" height="9" rx="2.5" fill="#FF4F8B" />
+        </svg>
+      );
+    case 'tiki':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="38" fill="#DBEAFE" opacity="0.85" />
+          {/* Mechanical Keyboard */}
+          <rect x="24" y="42" width="76" height="34" rx="7" fill="#1E293B" stroke="#FFF" strokeWidth="2" />
+          <rect x="30" y="48" width="10" height="7" rx="1.5" fill="#38BDF8" />
+          <rect x="43" y="48" width="10" height="7" rx="1.5" fill="#F8FAFC" />
+          <rect x="56" y="48" width="10" height="7" rx="1.5" fill="#F8FAFC" />
+          <rect x="69" y="48" width="10" height="7" rx="1.5" fill="#F8FAFC" />
+          <rect x="82" y="48" width="12" height="7" rx="1.5" fill="#F59E0B" />
+          <rect x="30" y="59" width="14" height="7" rx="1.5" fill="#F8FAFC" />
+          <rect x="47" y="59" width="28" height="7" rx="1.5" fill="#38BDF8" />
+          <rect x="78" y="59" width="16" height="7" rx="1.5" fill="#F8FAFC" />
+          {/* Fast Badge */}
+          <circle cx="88" cy="28" r="13" fill="#1A94FF" />
+          <path d="M89 20 L83 29 H88 L87 36 L94 27 H89 Z" fill="#FBBF24" />
+        </svg>
+      );
+    case 'fpt':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill="#FEE2E2" opacity="0.85" />
+          {/* 65W Fast Charger */}
+          <rect x="42" y="30" width="44" height="48" rx="9" fill="#FFF" stroke="#CB1C22" strokeWidth="2.5" />
+          <rect x="52" y="18" width="6" height="12" rx="2" fill="#94A3B8" />
+          <rect x="70" y="18" width="6" height="12" rx="2" fill="#94A3B8" />
+          <rect x="55" y="42" width="18" height="5" rx="2.5" fill="#1E293B" />
+          <path d="M66 51 L58 61 H64 L62 70 L72 59 H66 Z" fill="#F59E0B" />
+        </svg>
+      );
+    case 'beautybox':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill="#FCE7F3" opacity="0.9" />
+          {/* Skincare Jar + Lipstick */}
+          <rect x="34" y="48" width="38" height="30" rx="8" fill="#F472B6" />
+          <rect x="32" y="40" width="42" height="10" rx="4" fill="#FFF" stroke="#DB2777" strokeWidth="2" />
+          <rect x="78" y="40" width="18" height="38" rx="4" fill="#18181B" />
+          <path d="M81 40 V26 L93 22 V40 Z" fill="#E11D48" />
+          <path d="M48 22 L51 28 L57 30 L51 32 L48 38 L45 32 L39 30 L45 28 Z" fill="#F59E0B" />
+        </svg>
+      );
+    case 'vascara':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill="#F3E8FF" opacity="0.85" />
+          {/* Handbag */}
+          <path d="M48 38 C48 20, 76 20, 76 38" fill="none" stroke="#1F2937" strokeWidth="4" strokeLinecap="round" />
+          <rect x="34" y="38" width="56" height="40" rx="10" fill="#1F2937" />
+          <path d="M34 46 L62 60 L90 46" fill="none" stroke="#D1D5DB" strokeWidth="2" />
+          <rect x="57" y="55" width="10" height="9" rx="2" fill="#FBBF24" />
+        </svg>
+      );
+    case 'apple':
+    default:
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill="#E4E4E7" opacity="0.8" />
+          {/* AirPods Case */}
+          <rect x="38" y="30" width="52" height="46" rx="16" fill="#FFFFFF" stroke="#D4D4D8" strokeWidth="2.5" />
+          <line x1="38" y1="45" x2="90" y2="45" stroke="#E4E4E7" strokeWidth="2" />
+          <rect x="56" y="42" width="16" height="5" rx="2.5" fill="#A1A1AA" />
+          <circle cx="64" cy="57" r="2.5" fill="#22C55E" />
+          {/* Soundwaves */}
+          <path d="M96 36 Q104 48 96 60" fill="none" stroke="#52525B" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M102 30 Q113 48 102 66" fill="none" stroke="#A1A1AA" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+  }
+};
+
+export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
+  onSelectStore,
+}) => {
+  const [selectedCategory, setSelectedCategory] = useState<CategoryKey>('all');
+  const allStores = [...LINK_MARKETPLACES, ...DIRECT_BRANDS];
+
+  const visibleStores = allStores.filter((store) =>
+    selectedCategory === 'all'
+      ? true
+      : getBrandCategory(store.id) === selectedCategory
+  );
+
+  return (
+    <div className="px-4 mt-5">
+      {/* Section Header */}
+      <div className="flex items-center justify-between mb-2.5">
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-[14px] font-extrabold text-zinc-900">
+            Thương hiệu nổi bật
+          </h2>
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-momo-50 text-momo-700 text-[9.5px] font-bold">
+            <Sparkles className="w-2.5 h-2.5" />
+            Ưu đãi hot
+          </span>
+        </div>
+        <span className="text-[11px] font-semibold text-momo-600 inline-flex items-center">
+          {visibleStores.length} đối tác
+          <ChevronRight className="w-3.5 h-3.5" />
+        </span>
+      </div>
+
+      {/* Category Pills */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+        {CATEGORIES.map((cat) => {
+          const active = selectedCategory === cat.key;
+          return (
+            <button
+              key={cat.key}
+              type="button"
+              onClick={() => setSelectedCategory(cat.key)}
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition ${
+                active
+                  ? 'bg-momo-600 border-momo-600 text-white shadow-xs'
+                  : 'bg-white border-zinc-200 text-zinc-600 hover:border-momo-200'
+              }`}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Stacked Card List with Right-Side 2D Vector Highlight Art */}
+      <div className="space-y-2.5">
+        {visibleStores.map((store) => {
+          const theme = getCardTheme(store.id);
+          return (
+            <button
+              key={store.id}
+              type="button"
+              onClick={() => onSelectStore(store)}
+              className={`w-full text-left rounded-2xl bg-gradient-to-r ${theme.bg} border border-zinc-200/80 shadow-sm overflow-hidden flex items-stretch justify-between min-h-[106px] hover:border-momo-300 active:scale-[0.99] transition`}
+            >
+              {/* Left Info */}
+              <div className="flex-1 min-w-0 p-3 flex flex-col justify-between">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="w-7 h-7 rounded-lg text-white font-extrabold text-[10px] flex items-center justify-center shadow-xs shrink-0"
+                    style={{ backgroundColor: store.brandColor }}
+                  >
+                    {store.shortLabel}
+                  </span>
+                  <span className="text-[13px] font-extrabold text-zinc-900 truncate">
+                    {store.name}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded-full bg-white/90 border border-zinc-200/80 text-[9px] font-bold text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
+                    <Zap className="w-2.5 h-2.5 text-momo-600" />
+                    {theme.badgeText}
+                  </span>
+                </div>
+
+                <div className="mt-1.5">
+                  <p
+                    className="text-[16px] font-extrabold leading-tight tracking-tight"
+                    style={{ color: theme.accent }}
+                  >
+                    Hoàn đến {store.cashbackRate}
+                  </p>
+                  <p className="text-[11px] font-medium text-zinc-600 truncate mt-0.5">
+                    {theme.highlightTitle} • vd {store.estimatedToastLabel}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right 2D Vector Highlight Graphic */}
+              <div className="w-[116px] shrink-0 p-1.5 flex items-center justify-center relative">
+                <BrandVectorArt id={store.id} />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

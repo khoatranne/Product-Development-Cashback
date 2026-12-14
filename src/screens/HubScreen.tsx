@@ -11,10 +11,10 @@ import {
   X,
 } from 'lucide-react';
 import {
-  DIRECT_BRANDS,
   LINK_MARKETPLACES,
   formatVnd,
 } from '../data/mockData';
+import { BrandHighlightList } from '../components/BrandHighlightList';
 import { StoreItem, ShopeeProduct } from '../types';
 
 interface HubScreenProps {
@@ -256,46 +256,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           </div>
         </div>
 
-        {/* Section 2: Direct Brands */}
-        <div className="px-4 mt-5">
-          <div className="flex items-center justify-between mb-2.5">
-            <h2 className="text-[13px] font-extrabold text-zinc-900">
-              Thương hiệu trực tiếp
-            </h2>
-            <span className="text-[11px] font-medium text-zinc-500">
-              Chạm để mở ngay (1.5s)
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            {DIRECT_BRANDS.map((brand) => (
-              <button
-                key={brand.id}
-                type="button"
-                onClick={() => onSelectStore(brand)}
-                className="bg-white rounded-2xl p-3 border border-zinc-200/80 shadow-sm text-left hover:border-momo-300 active:scale-[0.98] transition"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div
-                    className="w-9 h-9 rounded-xl text-white font-extrabold text-[11px] flex items-center justify-center shadow-sm shrink-0"
-                    style={{ backgroundColor: brand.brandColor }}
-                  >
-                    {brand.shortLabel}
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-                    Hoàn {brand.cashbackRate}
-                  </span>
-                </div>
-                <p className="text-[13px] font-bold text-zinc-900 mt-2.5">
-                  {brand.name}
-                </p>
-                <p className="text-[10px] text-zinc-500 mt-0.5">
-                  vd: {brand.estimatedToastLabel}/đơn • 0 popup
-                </p>
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Section 2: Brand Highlight Card List (with right-side 2D vector art) */}
+        <BrandHighlightList onSelectStore={onSelectStore} />
       </div>
 
       {/* Smart Clipboard Bottom Banner (Non-blocking 1-tap activation) */}
