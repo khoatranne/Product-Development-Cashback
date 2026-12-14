@@ -4,6 +4,7 @@ import {
   Headphones,
   Home,
   ChevronRight,
+  ChevronDown,
   BookOpen,
   ShieldCheck,
   Info,
@@ -11,11 +12,12 @@ import {
   Link2,
   Check,
   X,
-  Lightbulb,
   Zap,
   PiggyBank,
   Clipboard,
-  Search,
+  Store,
+  Coins,
+  Gift,
 } from 'lucide-react';
 
 type SubView = 'menu' | 'guide' | 'shopee-info';
@@ -36,11 +38,15 @@ export const InfoSettingsScreen: React.FC<InfoSettingsScreenProps> = ({
 }) => {
   const [subView, setSubView] = useState<SubView>('menu');
   const [guideTab, setGuideTab] = useState<GuideTab>('link');
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(1);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(null);
 
   // Settings toggles
   const [fast48hEnabled, setFast48hEnabled] = useState(true);
   const [tuiAutoEnabled, setTuiAutoEnabled] = useState(hasTuiThanTai);
   const [autoClipboardEnabled, setAutoClipboardEnabled] = useState(true);
+  const [referralCode, setReferralCode] = useState('');
+  const [referralSubmitted, setReferralSubmitted] = useState(false);
 
   const headerTitle =
     subView === 'guide'
@@ -96,7 +102,97 @@ export const InfoSettingsScreen: React.FC<InfoSettingsScreenProps> = ({
 
       {/* ==================== VIEW 1: GENERAL INFO & SETTINGS MENU ==================== */}
       {subView === 'menu' && (
-        <div className="flex-1 overflow-y-auto no-scrollbar p-3.5 pb-24 space-y-4">
+        <div className="flex-1 overflow-y-auto no-scrollbar p-3.5 pb-28 space-y-4">
+          {/* Giới thiệu bạn bè Card (matching screenshot) */}
+          <section className="bg-white rounded-3xl border border-zinc-200/80 shadow-xs p-4 space-y-3">
+            <div className="flex items-start gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] border border-emerald-100 flex items-center justify-center shrink-0">
+                <Gift className="w-6 h-6 text-[#F43381]" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-[18px] font-bold text-[#0D9488] italic leading-tight">
+                  Giới thiệu bạn bè
+                </h2>
+                <p className="text-[11.5px] text-zinc-600 leading-snug mt-0.5">
+                  Hãy nhập mã để người giới thiệu của bạn nhận được phần thưởng{' '}
+                  <span className="font-semibold text-zinc-900">10.000đ</span> nhé!
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-stretch gap-2">
+              <div className="flex-1 rounded-xl border border-zinc-200 px-3 py-1.5 bg-white focus-within:border-momo-400 transition">
+                <label className="block text-[9.5px] text-zinc-400 leading-none mb-0.5">
+                  Mã giới thiệu
+                </label>
+                <input
+                  type="text"
+                  value={referralCode}
+                  onChange={(e) => {
+                    setReferralCode(e.target.value);
+                    setReferralSubmitted(false);
+                  }}
+                  placeholder="Nhập mã giới thiệu bạn bè"
+                  className="w-full bg-transparent text-[12px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                disabled={!referralCode.trim()}
+                onClick={() => setReferralSubmitted(true)}
+                className={`px-3.5 rounded-xl text-[12px] font-semibold transition shrink-0 ${
+                  referralCode.trim()
+                    ? 'bg-[#F43381] text-white active:scale-95'
+                    : 'bg-zinc-100 text-zinc-400'
+                }`}
+              >
+                Nhập mã
+              </button>
+            </div>
+
+            {referralSubmitted && (
+              <p className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5">
+                ✓ Đã áp dụng mã giới thiệu &ldquo;{referralCode.trim()}&rdquo;
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setSubView('guide')}
+              className="w-full py-2 rounded-xl bg-[#FFEFF4] hover:bg-pink-100 text-[#A50064] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Thể lệ</span>
+            </button>
+
+            {/* 3-step referral timeline */}
+            <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-dashed border-zinc-200">
+              <div className="flex flex-col items-center text-center pt-1.5">
+                <span className="w-4 h-4 rounded-full bg-[#F43381] border-2 border-pink-200 flex items-center justify-center">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                </span>
+                <span className="text-[10px] font-semibold text-[#A50064] mt-1 leading-tight">
+                  Nhập/chép mã giới thiệu
+                </span>
+              </div>
+              <div className="flex flex-col items-center text-center pt-1.5">
+                <span className="w-4 h-4 rounded-full bg-zinc-200 text-white flex items-center justify-center">
+                  <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                </span>
+                <span className="text-[10px] text-zinc-600 mt-1 leading-tight">
+                  Đặt đơn bất kì với HTMS
+                </span>
+              </div>
+              <div className="flex flex-col items-center text-center pt-1.5">
+                <span className="w-4 h-4 rounded-full bg-zinc-200 text-white flex items-center justify-center">
+                  <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                </span>
+                <span className="text-[10px] text-zinc-600 mt-1 leading-tight">
+                  Nhận tiền hoàn
+                </span>
+              </div>
+            </div>
+          </section>
           {/* Cài đặt hoàn tiền */}
           <section className="space-y-2">
             <h2 className="text-[13px] font-semibold text-zinc-700 px-1">
@@ -263,197 +359,243 @@ export const InfoSettingsScreen: React.FC<InfoSettingsScreenProps> = ({
         </div>
       )}
 
-      {/* ==================== VIEW 2: HƯỚNG DẪN CHI TIẾT (Screenshots 1 & 2) ==================== */}
+      {/* ==================== VIEW 2: SỔ TAY HOÀN (Clean, Shorter 4-Step Guide + FAQs) ==================== */}
       {subView === 'guide' && (
-        <div className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F8FA] pb-24">
-          <div className="bg-white grid grid-cols-2 border-b border-zinc-200 sticky top-0 z-10">
-            <button
-              type="button"
-              onClick={() => setGuideTab('link')}
-              className={`py-2.5 text-[12.5px] font-semibold relative transition ${
-                guideTab === 'link' ? 'text-[#F43381]' : 'text-zinc-500'
-              }`}
-            >
-              Dán link sản phẩm
-              {guideTab === 'link' && (
-                <span className="absolute bottom-0 left-4 right-4 h-[2.5px] rounded-full bg-[#F43381]" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setGuideTab('brand')}
-              className={`py-2.5 text-[12.5px] font-semibold relative transition ${
-                guideTab === 'brand' ? 'text-[#F43381]' : 'text-zinc-500'
-              }`}
-            >
-              Mua theo nhãn hàng
-              {guideTab === 'brand' && (
-                <span className="absolute bottom-0 left-4 right-4 h-[2.5px] rounded-full bg-[#F43381]" />
-              )}
-            </button>
-          </div>
-
-          <div className="p-3.5 space-y-3.5">
-            <div className="bg-white rounded-2xl border border-pink-100 p-4 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-zinc-900">
-                  {guideTab === 'link' ? (
-                    <>
-                      Hoàn tiền theo{' '}
-                      <span className="text-[#F43381]">dán link</span> sản phẩm
-                    </>
-                  ) : (
-                    <>
-                      Hoàn tiền theo{' '}
-                      <span className="text-[#F43381]">nhãn hàng</span> đối tác
-                    </>
-                  )}
+        <div className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F8FA] p-3.5 pb-24 space-y-3.5">
+          {/* Top 4-Step Interactive Card */}
+          <div className="bg-white rounded-3xl border border-emerald-100/80 shadow-xs overflow-hidden">
+            {/* Mint/Teal Gradient Header */}
+            <div className="bg-gradient-to-br from-[#ECFDF5] via-[#F0FDF9] to-[#E0F2FE] px-3.5 pt-3.5 pb-2 space-y-2.5">
+              <div>
+                <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0B69C7]">
+                  <Info className="w-3.5 h-3.5" />
+                  Xem hướng dẫn hoàn tiền
+                </p>
+                <h2 className="text-[17px] font-bold text-zinc-900 mt-0.5">
+                  4 bước nhận{' '}
+                  <span className="text-[#0D9488] italic font-semibold">
+                    Tiền hoàn
+                  </span>
                 </h2>
-                <span className="w-8 h-8 rounded-xl bg-pink-50 text-[#F43381] flex items-center justify-center">
-                  <BookOpen className="w-4 h-4" />
-                </span>
               </div>
 
-              {/* Step 1 */}
-              <div className="relative pl-8 space-y-2">
-                <span className="absolute left-0 top-0 w-6 h-6 rounded-full bg-pink-50 border border-pink-200 text-[#F43381] text-[11.5px] font-semibold flex items-center justify-center">
-                  1
-                </span>
-                <div className="absolute left-[11px] top-7 bottom-[-16px] w-px bg-pink-100" />
-                <p className="text-[13px] font-semibold text-zinc-900">
-                  Tìm kiếm sản phẩm trên sàn
-                </p>
-                <p className="text-[12px] text-zinc-600 leading-relaxed">
-                  Chọn sản phẩm muốn mua trên sàn thương mại (Shopee, TikTok Shop,...), nhấn vào biểu tượng &ldquo;Chia sẻ&rdquo;, sao chép link sản phẩm
-                </p>
-                <div className="rounded-xl bg-zinc-50 border border-zinc-200/80 p-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-semibold flex items-center justify-center">
-                      SP
-                    </div>
-                    <div>
-                      <p className="text-[11.5px] font-medium text-zinc-900">
-                        Trang sản phẩm Shopee
-                      </p>
-                      <p className="text-[10px] text-zinc-500">
-                        Chia sẻ → More → MoMo HTMS / Copy Link
-                      </p>
-                    </div>
-                  </div>
-                  <div className="w-8 h-8 rounded-full bg-pink-100 border border-[#F43381] text-[#F43381] flex items-center justify-center">
-                    <Share2 className="w-4 h-4" />
-                  </div>
-                </div>
+              {/* Segmented Toggle */}
+              <div className="bg-white/60 p-1 rounded-xl grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  onClick={() => setGuideTab('link')}
+                  className={`py-1.5 rounded-lg text-[11.5px] font-semibold transition ${
+                    guideTab === 'link'
+                      ? 'bg-[#FFEFF4] text-[#F43381] shadow-2xs'
+                      : 'text-zinc-600'
+                  }`}
+                >
+                  Dán link sản phẩm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGuideTab('brand')}
+                  className={`py-1.5 rounded-lg text-[11.5px] font-semibold transition ${
+                    guideTab === 'brand'
+                      ? 'bg-[#FFEFF4] text-[#F43381] shadow-2xs'
+                      : 'text-zinc-600'
+                  }`}
+                >
+                  Mua theo nhãn hàng
+                </button>
               </div>
 
-              {/* Step 2 */}
-              <div className="relative pl-8 space-y-2">
-                <span className="absolute left-0 top-0 w-6 h-6 rounded-full bg-pink-50 border border-pink-200 text-[#F43381] text-[11.5px] font-semibold flex items-center justify-center">
-                  2
-                </span>
-                <div className="absolute left-[11px] top-7 bottom-[-16px] w-px bg-pink-100" />
-                <p className="text-[13px] font-semibold text-zinc-900">
-                  Dán link sản phẩm vào MoMo
-                </p>
-                <p className="text-[12px] text-zinc-600 leading-relaxed">
-                  Dán link sản phẩm vào thanh tìm kiếm trang chủ MoMo hoặc trang Hoàn Tiền Mua Sắm
-                </p>
-                <div className="rounded-xl bg-pink-50/70 border border-pink-100 p-2.5">
-                  <div className="bg-white rounded-full px-3 py-1.5 border border-pink-200 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500 truncate">
-                      <Link2 className="w-3.5 h-3.5 text-[#F43381]" />
-                      Dán link Hoàn Tiền Mua Sắm
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#F43381] text-white text-[10.5px] font-medium">
-                      Dán
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Step 3 */}
-              <div className="relative pl-8 space-y-2">
-                <span className="absolute left-0 top-0 w-6 h-6 rounded-full bg-pink-50 border border-pink-200 text-[#F43381] text-[11.5px] font-semibold flex items-center justify-center">
-                  3
-                </span>
-                <div className="absolute left-[11px] top-7 bottom-[-16px] w-px bg-pink-100" />
-                <p className="text-[13px] font-semibold text-zinc-900">
-                  Thực hiện thanh toán sản phẩm
-                </p>
-                <p className="text-[12px] text-zinc-600 leading-relaxed">
-                  Sau khi dán link, nhấn nút để chuyển đến trang sản phẩm và bắt đầu thực hiện thanh toán.
-                </p>
-                <div className="rounded-xl bg-zinc-50 border border-zinc-200/80 p-3 text-center space-y-2">
-                  <p className="text-[11px] font-semibold text-zinc-800">
-                    Đơn hàng sẽ cập nhật trong 48 giờ
-                  </p>
-                  <p className="text-[10px] text-zinc-500 leading-snug">
-                    Không xem video/livestream • Không thêm sẵn vào giỏ hàng trước khi dán link từ MoMo
-                  </p>
-                  <button
-                    type="button"
-                    onClick={onOpenShopee}
-                    className="mx-auto px-8 py-1.5 rounded-full bg-[#F43381] text-white text-[11.5px] font-semibold"
-                  >
-                    Tới Shopee
-                  </button>
-                </div>
-                <div className="rounded-xl bg-[#EEF6FF] px-3 py-2 flex items-center gap-2 text-[11px] font-medium text-[#0B69C7]">
-                  <Info className="w-4 h-4 shrink-0" />
-                  <span>MoMo hoàn với mọi phương thức thanh toán</span>
-                </div>
-              </div>
-
-              {/* Step 4 */}
-              <div className="relative pl-8 space-y-2">
-                <span className="absolute left-0 top-0 w-6 h-6 rounded-full bg-[#F43381] text-white text-[11.5px] font-semibold flex items-center justify-center">
-                  4
-                </span>
-                <p className="text-[13px] font-semibold text-zinc-900">
-                  Nhận tiền hoàn
-                </p>
-                <p className="text-[12px] text-zinc-600 leading-relaxed">
-                  Đối tác sẽ xử lý và gửi tiền hoàn đến bạn trong từ 48H đến 60 ngày sau khi hoàn tất thanh toán. Chọn Túi Thần Tài làm tài khoản nhận hoàn để tăng X% tiền sinh lời.
-                </p>
-                <div className="rounded-xl border border-pink-100 bg-pink-50/40 p-3 space-y-1.5 text-[11.5px]">
-                  <div className="flex justify-between font-semibold text-zinc-900">
-                    <span className="inline-flex items-center gap-1">
-                      <Search className="w-3.5 h-3.5 text-[#F43381]" />
-                      Tổng tiền hoàn dự kiến
-                    </span>
-                    <span>1.290.000đ</span>
-                  </div>
-                  <div className="flex justify-between text-zinc-600">
-                    <span>Tiền chờ xác nhận</span>
-                    <span>50.000đ</span>
-                  </div>
-                  <div className="flex justify-between text-zinc-600">
-                    <span>Tiền đã hoàn</span>
-                    <span>1.240.000đ</span>
-                  </div>
-                  <div className="pt-1.5 border-t border-pink-100 flex items-center justify-between text-[10.5px]">
-                    <span className="text-emerald-600 font-medium">
-                      ⚡ Hoàn Nhanh 48H
-                    </span>
-                    <span className="text-[#F43381] font-semibold">
-                      Thử ngay
-                    </span>
-                  </div>
-                </div>
+              {/* 4 Step Cards Row */}
+              <div className="grid grid-cols-4 gap-1.5 pt-1">
+                {(
+                  [
+                    [1, 'Sao chép link sản phẩm', Share2],
+                    [2, 'Dán link trên HTMS', Link2],
+                    [3, 'Đến sàn & thanh toán', Store],
+                    [4, 'Theo dõi & nhận tiền hoàn', Coins],
+                  ] as const
+                ).map(([num, shortLabel, Icon]) => {
+                  const isActive = activeStep === num;
+                  return (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setActiveStep(num)}
+                      className={`p-2 rounded-t-xl flex flex-col items-center text-center gap-1 transition ${
+                        isActive
+                          ? 'bg-white shadow-xs -mb-2 pb-3'
+                          : 'bg-white/65 hover:bg-white/85 rounded-xl mb-0.5'
+                      }`}
+                    >
+                      <span
+                        className={`text-[10.5px] font-semibold ${
+                          isActive ? 'text-[#0D9488]' : 'text-teal-700/80'
+                        }`}
+                      >
+                        Bước {num}
+                      </span>
+                      <div
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                          isActive
+                            ? 'bg-pink-50 text-[#F43381]'
+                            : 'bg-zinc-100 text-zinc-600'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[9.5px] text-zinc-700 leading-tight line-clamp-3">
+                        {shortLabel}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Bottom Tip Card */}
-            <div className="rounded-2xl bg-[#EEF6FF] border border-sky-200/80 p-3.5 flex items-start gap-2.5">
-              <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[12.5px] font-semibold text-zinc-900">
-                  Mẹo Siêu Hoàn Tiền
-                </p>
-                <p className="text-[11.5px] text-zinc-700 mt-0.5">
-                  Mua theo dán link sản phẩm hoàn nhiều hơn Mua theo đối tác.
-                </p>
-              </div>
+            {/* Active Step Detail Panel */}
+            <div className="p-3.5 pt-4 space-y-2.5 bg-white">
+              {activeStep === 1 && (
+                <>
+                  <p className="text-[13px] font-semibold text-zinc-900">
+                    Bước 1: Sao chép link sản phẩm
+                  </p>
+                  <p className="text-[11.5px] text-zinc-600 leading-relaxed">
+                    Tìm sản phẩm bạn muốn mua trên sàn. Nhấn vào biểu tượng &ldquo;Chia sẻ&rdquo; góc phải màn hình &amp; sao chép đường dẫn.
+                  </p>
+                  <div className="rounded-xl bg-zinc-50 border border-zinc-200/80 p-2.5 flex items-center justify-between">
+                    <span className="text-[11px] text-zinc-500">
+                      15:22 • Trang sản phẩm
+                    </span>
+                    <span className="w-7 h-7 rounded-full bg-zinc-900 text-white flex items-center justify-center ring-2 ring-sky-400">
+                      <Share2 className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </>
+              )}
+
+              {activeStep === 2 && (
+                <>
+                  <p className="text-[13px] font-semibold text-zinc-900">
+                    Bước 2: Dán link vào Hoàn tiền mua sắm
+                  </p>
+                  <p className="text-[11.5px] text-zinc-600 leading-relaxed">
+                    Vào Hoàn Tiền Mua Sắm, dán đường dẫn tại &ldquo;Dán link sản phẩm&rdquo;.
+                  </p>
+                  <div className="rounded-xl bg-pink-50/70 border border-pink-100 p-2">
+                    <div className="bg-white rounded-full px-3 py-1.5 border border-pink-200 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
+                        <Link2 className="w-3.5 h-3.5 text-zinc-400" />
+                        Dán link sản phẩm
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-lg border border-sky-400 bg-pink-50 text-[#F43381] text-[10.5px] font-semibold">
+                        Dán
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {activeStep === 3 && (
+                <>
+                  <p className="text-[13px] font-semibold text-zinc-900">
+                    Bước 3: Chuyển đến sàn để thanh toán
+                  </p>
+                  <p className="text-[11.5px] text-zinc-600 leading-relaxed">
+                    Sau khi chuyển sang sàn TMĐT, thêm hàng vào giỏ &amp; hoàn tất thanh toán.
+                  </p>
+                  <div className="rounded-xl bg-zinc-50 border border-zinc-200/80 p-2.5 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-600">
+                      <span>Hình thức thanh toán khác - Hoàn trong</span>
+                      <span className="font-semibold text-zinc-900">
+                        60 ngày
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onOpenShopee}
+                      className="w-full py-2 rounded-xl bg-[#F43381] text-white text-[12px] font-semibold"
+                    >
+                      Mua ngay
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {activeStep === 4 && (
+                <>
+                  <p className="text-[13px] font-semibold text-zinc-900">
+                    Bước 4: Theo dõi &amp; nhận tiền hoàn
+                  </p>
+                  <p className="text-[11.5px] text-zinc-600 leading-relaxed">
+                    Sau khi thanh toán thành công, chờ 1 - 5 ngày đơn hoàn tiền được ghi nhận. Theo dõi trạng thái hoàn tiền tại Lịch sử và nhận tiền hoàn.
+                  </p>
+                  <div className="rounded-xl bg-zinc-50 border border-zinc-200/80 px-3 py-2 flex items-center justify-between text-[11px]">
+                    <span className="text-zinc-500">Trang chủ</span>
+                    <span className="text-zinc-500">Thông tin</span>
+                    <span className="px-2.5 py-1 rounded-lg border border-sky-400 bg-pink-50 text-[#F43381] font-semibold">
+                      Lịch sử hoàn
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Hướng dẫn chung FAQ Card */}
+          <div className="bg-white rounded-3xl border border-zinc-200/80 shadow-xs p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[14.5px] font-semibold text-zinc-900">
+                Hướng dẫn chung
+              </h3>
+              <span className="w-7 h-7 rounded-xl bg-sky-50 text-[#0B69C7] flex items-center justify-center">
+                <BookOpen className="w-4 h-4" />
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {[
+                {
+                  q: 'Hoàn tiền mua sắm là gì?',
+                  a: 'Hoàn tiền mua sắm là tính năng MoMo dành tặng người dùng khi mua sắm tại các sàn thương mại điện tử hoặc thương hiệu liên kết với MoMo. Bạn sẽ được hoàn lại một phần số tiền đã chi tiêu dựa trên tỷ lệ phần trăm của đơn hàng, cộng thêm bên cạnh các ưu đãi khác.',
+                },
+                {
+                  q: 'Mẹo mua sắm nhận hoàn tiền?',
+                  a: 'Luôn dán link hoặc bấm Mua ngay từ MoMo khi giỏ hàng trống, thanh toán liền mạch trong cùng phiên và không bấm qua Video/Livestream.',
+                },
+                {
+                  q: 'Tại sao tôi đã mua hàng thành công nhưng không được ghi nhận?',
+                  a: 'Đơn hàng cần tối đa 48 giờ để đồng bộ. Ngoài ra, đơn có sản phẩm sẵn trong giỏ từ trước hoặc mua qua Livestream/Video sẽ không được ghi nhận.',
+                },
+              ].map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={faq.q}
+                    className="rounded-2xl bg-[#F8F9FB] border border-zinc-200/60 overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left"
+                    >
+                      <span className="inline-flex items-center gap-2 text-[12px] font-medium text-zinc-800">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] shrink-0" />
+                        {faq.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-zinc-500 shrink-0 transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-3.5 pb-3 text-[11.5px] text-zinc-600 leading-relaxed">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

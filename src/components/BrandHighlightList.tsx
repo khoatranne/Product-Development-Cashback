@@ -7,20 +7,34 @@ interface BrandHighlightListProps {
   onSelectStore: (store: StoreItem) => void;
 }
 
-type CategoryKey = 'all' | 'ecommerce' | 'tech' | 'beauty' | 'fashion';
+type CategoryKey = 'all' | 'ecommerce' | 'travel' | 'tech' | 'beauty' | 'fashion';
 
 const CATEGORIES: { key: CategoryKey; label: string }[] = [
   { key: 'all', label: 'Tất cả' },
   { key: 'ecommerce', label: 'Thương Mại Điện Tử' },
+  { key: 'travel', label: 'Du Lịch - Đi Lại' },
   { key: 'tech', label: 'Điện Tử' },
-  { key: 'beauty', label: 'Làm Đẹp' },
   { key: 'fashion', label: 'Thời Trang' },
+  { key: 'beauty', label: 'Làm Đẹp' },
 ];
 
 function getBrandCategory(id: string): CategoryKey {
-  if (id === 'fpt' || id === 'apple') return 'tech';
-  if (id === 'beautybox') return 'beauty';
-  if (id === 'vascara') return 'fashion';
+  if (
+    ['agoda', 'traveloka', 'trip', 'booking', 'klook', 'vietnamairlines', 'vexere', 'vinwonders'].includes(id)
+  ) {
+    return 'travel';
+  }
+  if (
+    ['fpt', 'apple', 'cellphones', 'samsung', 'lg', 'dyson', 'electrolux', 'nordvpn', 'udemy'].includes(id)
+  ) {
+    return 'tech';
+  }
+  if (['beautybox', 'pnj', 'dhc', 'thefaceshop', 'oliveyoung', 'rohto'].includes(id)) {
+    return 'beauty';
+  }
+  if (['vascara', 'adidas', 'nike', 'hm', 'bitis', 'jockey'].includes(id)) {
+    return 'fashion';
+  }
   return 'ecommerce';
 }
 
@@ -81,12 +95,61 @@ function getCardTheme(id: string): {
         highlightTitle: 'Túi xách & Thời trang nữ',
       };
     case 'apple':
-    default:
       return {
         bg: 'from-[#F4F4F5] via-white to-[#E4E4E7]',
         accent: '#18181B',
-        badgeText: 'Mở trực tiếp',
+        badgeText: 'Hoàn 48H',
         highlightTitle: 'AirPods 4 & Hệ sinh thái Apple',
+      };
+    case 'agoda':
+    case 'traveloka':
+    case 'trip':
+    case 'booking':
+    case 'klook':
+    case 'vietnamairlines':
+    case 'vexere':
+    case 'vinwonders':
+      return {
+        bg: 'from-[#EFF8FF] via-white to-[#DBEAFE]',
+        accent: '#0284C7',
+        badgeText: 'Du lịch',
+        highlightTitle: 'Vé máy bay, Khách sạn & Tour',
+      };
+    case 'cellphones':
+    case 'samsung':
+    case 'lg':
+    case 'dyson':
+    case 'electrolux':
+    case 'nordvpn':
+    case 'udemy':
+      return {
+        bg: 'from-[#F5F7FF] via-white to-[#E0E7FF]',
+        accent: '#1D4ED8',
+        badgeText: 'Điện tử',
+        highlightTitle: 'Công nghệ, Gia dụng & Khóa học',
+      };
+    case 'adidas':
+    case 'nike':
+    case 'hm':
+    case 'bitis':
+    case 'jockey':
+      return {
+        bg: 'from-[#F9FAFB] via-white to-[#F3E8FF]',
+        accent: '#18181B',
+        badgeText: 'Thời trang',
+        highlightTitle: 'Giày sneaker & Thời trang chính hãng',
+      };
+    case 'pnj':
+    case 'dhc':
+    case 'thefaceshop':
+    case 'oliveyoung':
+    case 'rohto':
+    default:
+      return {
+        bg: 'from-[#FDF2F8] via-white to-[#FCE7F3]',
+        accent: '#BE185D',
+        badgeText: 'Làm đẹp',
+        highlightTitle: 'Mỹ phẩm, Trang sức & Sức khỏe',
       };
   }
 }
@@ -201,7 +264,6 @@ const BrandVectorArt: React.FC<{ id: string }> = ({ id }) => {
         </svg>
       );
     case 'apple':
-    default:
       return (
         <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
           <circle cx="70" cy="48" r="36" fill="#E4E4E7" opacity="0.8" />
@@ -213,6 +275,69 @@ const BrandVectorArt: React.FC<{ id: string }> = ({ id }) => {
           {/* Soundwaves */}
           <path d="M96 36 Q104 48 96 60" fill="none" stroke="#52525B" strokeWidth="2.5" strokeLinecap="round" />
           <path d="M102 30 Q113 48 102 66" fill="none" stroke="#A1A1AA" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case 'agoda':
+    case 'traveloka':
+    case 'trip':
+    case 'booking':
+    case 'klook':
+    case 'vietnamairlines':
+    case 'vexere':
+    case 'vinwonders':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill="#DBEAFE" opacity="0.85" />
+          {/* Travel Suitcase */}
+          <rect x="46" y="20" width="22" height="14" rx="4" fill="none" stroke="#0284C7" strokeWidth="3" />
+          <rect x="34" y="32" width="46" height="48" rx="8" fill="#0EA5E9" />
+          <line x1="46" y1="32" x2="46" y2="80" stroke="#7DD3FC" strokeWidth="2.5" />
+          <line x1="68" y1="32" x2="68" y2="80" stroke="#7DD3FC" strokeWidth="2.5" />
+          {/* Airplane */}
+          <path d="M74 26 L98 20 L86 38 L82 32 Z" fill="#F59E0B" />
+        </svg>
+      );
+    case 'cellphones':
+    case 'samsung':
+    case 'lg':
+    case 'dyson':
+    case 'electrolux':
+    case 'nordvpn':
+    case 'udemy':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill="#E0E7FF" opacity="0.85" />
+          {/* Laptop / Smart Monitor */}
+          <rect x="28" y="24" width="66" height="42" rx="6" fill="#1E293B" stroke="#FFF" strokeWidth="2" />
+          <rect x="34" y="30" width="54" height="30" rx="3" fill="#38BDF8" />
+          <path d="M20 70 H102 L96 78 H26 Z" fill="#94A3B8" />
+          <circle cx="88" cy="26" r="8" fill="#22C55E" />
+        </svg>
+      );
+    case 'adidas':
+    case 'nike':
+    case 'hm':
+    case 'bitis':
+    case 'jockey':
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="70" cy="48" r="36" fill="#F3E8FF" opacity="0.85" />
+          {/* Sneaker */}
+          <path d="M26 64 C26 52, 44 46, 54 34 L72 44 C82 50, 96 52, 96 64 Z" fill="#18181B" />
+          <rect x="24" y="64" width="74" height="10" rx="5" fill="#FFF" stroke="#D4D4D8" strokeWidth="2" />
+          <line x1="48" y1="45" x2="58" y2="58" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="56" y1="42" x2="66" y2="55" stroke="#FFF" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 120 96" className="w-full h-full drop-shadow-sm">
+          <circle cx="68" cy="48" r="36" fill="#FCE7F3" opacity="0.9" />
+          {/* Beauty Bottle + Sparkle */}
+          <rect x="40" y="34" width="38" height="44" rx="10" fill="#EC4899" />
+          <rect x="49" y="22" width="20" height="12" rx="3" fill="#FFF" stroke="#DB2777" strokeWidth="2" />
+          <rect x="48" y="46" width="22" height="18" rx="4" fill="#FFF" opacity="0.9" />
+          <path d="M88 22 L91 28 L97 30 L91 32 L88 38 L85 32 L79 30 L85 28 Z" fill="#F59E0B" />
         </svg>
       );
   }
