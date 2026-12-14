@@ -233,19 +233,19 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
   return (
     <div className="px-4 mt-5">
       {/* Section Header */}
-      <div className="flex items-center justify-between mb-2.5">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5">
-          <h2 className="text-[14px] font-extrabold text-zinc-900">
+          <h2 className="text-[13px] font-medium text-zinc-900">
             Thương hiệu nổi bật
           </h2>
-          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-momo-50 text-momo-700 text-[9.5px] font-bold">
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-momo-50 text-momo-700 text-[9px] font-normal">
             <Sparkles className="w-2.5 h-2.5" />
             Ưu đãi hot
           </span>
         </div>
-        <span className="text-[11px] font-semibold text-momo-600 inline-flex items-center">
+        <span className="text-[10.5px] font-normal text-momo-600 inline-flex items-center">
           {visibleStores.length} đối tác
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3 h-3" />
         </span>
       </div>
 
@@ -279,41 +279,41 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
               key={store.id}
               type="button"
               onClick={() => onSelectStore(store)}
-              className={`w-full text-left rounded-2xl bg-gradient-to-r ${theme.bg} border border-zinc-200/80 shadow-sm overflow-hidden flex items-stretch justify-between min-h-[106px] hover:border-momo-300 active:scale-[0.99] transition`}
+              className={`w-full text-left rounded-2xl bg-gradient-to-r ${theme.bg} border border-zinc-200/80 shadow-sm overflow-hidden flex items-stretch justify-between min-h-[88px] hover:border-momo-300 active:scale-[0.99] transition`}
             >
               {/* Left Info */}
-              <div className="flex-1 min-w-0 p-3 flex flex-col justify-between">
-                <div className="flex items-center gap-2">
+              <div className="flex-1 min-w-0 p-2.5 flex flex-col justify-between">
+                <div className="flex items-center gap-1.5">
                   <span
-                    className="w-7 h-7 rounded-lg text-white font-extrabold text-[10px] flex items-center justify-center shadow-xs shrink-0"
+                    className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0"
                     style={{ backgroundColor: store.brandColor }}
                   >
                     {store.shortLabel}
                   </span>
-                  <span className="text-[13px] font-extrabold text-zinc-900 truncate">
+                  <span className="text-[12px] font-medium text-zinc-900 truncate">
                     {store.name}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-white/90 border border-zinc-200/80 text-[9px] font-bold text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-white/90 border border-zinc-200/80 text-[8.5px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
                     <Zap className="w-2.5 h-2.5 text-momo-600" />
                     {theme.badgeText}
                   </span>
                 </div>
 
-                <div className="mt-1.5">
+                <div className="mt-1">
                   <p
-                    className="text-[16px] font-extrabold leading-tight tracking-tight"
+                    className="text-[14px] font-medium leading-tight tracking-tight"
                     style={{ color: theme.accent }}
                   >
                     Hoàn đến {store.cashbackRate}
                   </p>
-                  <p className="text-[11px] font-medium text-zinc-600 truncate mt-0.5">
+                  <p className="text-[10.5px] font-normal text-zinc-600 truncate mt-0.5">
                     {theme.highlightTitle} • vd {store.estimatedToastLabel}
                   </p>
                 </div>
               </div>
 
               {/* Right 2D Vector Highlight Graphic */}
-              <div className="w-[116px] shrink-0 p-1.5 flex items-center justify-center relative">
+              <div className="w-[96px] shrink-0 p-1 flex items-center justify-center relative">
                 <BrandVectorArt id={store.id} />
               </div>
             </button>

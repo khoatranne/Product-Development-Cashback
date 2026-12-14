@@ -47,22 +47,22 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   return (
     <div className="relative flex-1 flex flex-col overflow-hidden bg-[#F7F8FA] animate-fadeIn">
       {/* Clean Minimal Light Top Bar */}
-      <header className="shrink-0 bg-white/95 backdrop-blur-md px-4 pt-2.5 pb-2.5 flex items-center justify-between border-b border-zinc-100 z-10">
+      <header className="shrink-0 bg-white/95 backdrop-blur-md px-3.5 pt-2 pb-2 flex items-center justify-between border-b border-zinc-100 z-10">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onBackHome}
             aria-label="Quay lại Trang chủ MoMo"
-            className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 flex items-center justify-center active:scale-95 transition shrink-0"
+            className="w-7 h-7 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 flex items-center justify-center active:scale-95 transition shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
+            <ArrowLeft className="w-4 h-4" strokeWidth={2} />
           </button>
           <div className="flex items-center gap-1.5 min-w-0">
-            <h1 className="font-display text-[16px] font-bold tracking-tight text-[#1E1C1C] truncate">
+            <h1 className="text-[15px] font-medium tracking-tight text-[#1E1C1C] truncate">
               Hoàn Tiền Mua Sắm
             </h1>
             {isPinned && (
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-momo-50 text-momo-600 text-[9.5px] font-bold shrink-0">
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-momo-50 text-momo-600 text-[9px] font-medium shrink-0">
                 <Pin className="w-2.5 h-2.5" />
                 Ghim
               </span>
@@ -90,37 +90,37 @@ export const HubScreen: React.FC<HubScreenProps> = ({
         }`}
       >
         {/* Hero Balance Section (White Mode + Soft Pink Glow, inspired by fintech clean UI) */}
-        <div className="relative bg-white px-4 pt-5 pb-5 border-b border-zinc-100 overflow-hidden">
+        <div className="relative bg-white px-4 pt-3.5 pb-4 border-b border-zinc-100 overflow-hidden">
           <div
-            className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-72 h-44 rounded-full opacity-45 blur-2xl"
+            className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-40 rounded-full opacity-40 blur-2xl"
             style={{
               background:
-                'radial-gradient(circle, rgba(216,45,139,0.22) 0%, rgba(255,255,255,0) 70%)',
+                'radial-gradient(circle, rgba(216,45,139,0.2) 0%, rgba(255,255,255,0) 70%)',
             }}
           />
 
           <div className="relative z-10 flex flex-col items-center text-center">
-            <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-zinc-500">
+            <div className="inline-flex items-center gap-1.5 text-[11.5px] font-normal text-zinc-500">
               <span>Số dư hoàn tiền của bạn</span>
-              <span className="px-1.5 py-0.5 rounded bg-momo-600 text-white text-[8.5px] font-extrabold leading-none">
+              <span className="px-1.5 py-0.5 rounded bg-momo-600 text-white text-[8px] font-medium leading-none">
                 mo
               </span>
             </div>
 
-            <p className="font-display mt-1.5 text-[34px] font-bold tracking-[-0.02em] text-[#1E1C1C] leading-none">
+            <p className="font-display mt-1 text-[28px] font-semibold tracking-[-0.02em] text-[#1E1C1C] leading-none">
               {formatVnd(confirmedCashbackTotal)}
             </p>
 
             <button
               type="button"
               onClick={onOpenHistory}
-              className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-momo-50 border border-momo-200/70 text-[11.5px] font-semibold text-momo-700 active:scale-95 transition"
+              className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-momo-50 border border-momo-200/70 text-[11px] font-normal text-momo-700 active:scale-95 transition"
             >
               <span>Đang chờ đối soát: {formatVnd(pendingCashbackTotal)}</span>
             </button>
 
             {/* 2 Primary Pill CTAs */}
-            <div className="mt-4 w-full grid grid-cols-2 gap-2.5">
+            <div className="mt-3.5 w-full grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={
@@ -128,16 +128,16 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     ? onActivateClipboardBanner
                     : onSimulateClipboard
                 }
-                className="py-2.5 px-3 rounded-full bg-momo-600 hover:bg-momo-700 text-white text-[13px] font-bold shadow-sm shadow-momo-600/20 inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                className="py-2 px-3 rounded-full bg-momo-600 hover:bg-momo-700 text-white text-[12px] font-medium shadow-sm shadow-momo-600/20 inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
               >
                 {clipboardProduct ? (
                   <>
-                    <Link2 className="w-4 h-4" />
+                    <Link2 className="w-3.5 h-3.5" />
                     <span>Kích hoạt link</span>
                   </>
                 ) : (
                   <>
-                    <Clipboard className="w-4 h-4" />
+                    <Clipboard className="w-3.5 h-3.5" />
                     <span>Dán link hoàn tiền</span>
                   </>
                 )}
@@ -146,10 +146,10 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               <button
                 type="button"
                 onClick={onOpenHistory}
-                className="py-2.5 px-3 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-900 text-[13px] font-bold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                className="py-2 px-3 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-[12px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
               >
                 <span>Lịch sử hoàn</span>
-                <ArrowRight className="w-3.5 h-3.5 text-zinc-600" />
+                <ArrowRight className="w-3.5 h-3.5 text-zinc-500" />
               </button>
             </div>
           </div>
