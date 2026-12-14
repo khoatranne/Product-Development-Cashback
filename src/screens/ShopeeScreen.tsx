@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ShareSheet } from '../components/ShareSheet';
 import { ShopeeProductVisual } from '../components/ShopeeProductVisual';
+import { ShopeeCheckoutView } from '../components/ShopeeCheckoutView';
 import { SHOPEE_PRODUCTS, formatVnd } from '../data/mockData';
 import { ShopeeProduct, ShopeeView } from '../types';
 
@@ -52,6 +53,7 @@ export const ShopeeScreen: React.FC<ShopeeScreenProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [cartCount, setCartCount] = useState(2);
   const [localToast, setLocalToast] = useState<string | null>(null);
@@ -304,7 +306,18 @@ export const ShopeeScreen: React.FC<ShopeeScreenProps> = ({
       )}
 
       {/* ================= VIEW 2: SHOPEE PRODUCT DETAIL PAGE (ref-shopee-pdp.jpg) ================= */}
-      {view === 'pdp' && (
+      {view === 'pdp' && checkoutOpen && (
+        <ShopeeCheckoutView
+          product={selectedProduct}
+          onBack={() => setCheckoutOpen(false)}
+          onPlaceOrder={() => {
+            setCheckoutOpen(false);
+            onCheckout(selectedProduct);
+          }}
+        />
+      )}
+
+      {view === 'pdp' && !checkoutOpen && (
         <>
           {/* Native Shopee PDP Header (100% pure Shopee — no MoMo widgets) */}
           <div className="bg-zinc-700/95 text-white pt-2.5 pb-2.5 px-3 flex items-center justify-between gap-2 shrink-0">
@@ -506,7 +519,7 @@ export const ShopeeScreen: React.FC<ShopeeScreenProps> = ({
 
             <button
               type="button"
-              onClick={() => onCheckout(selectedProduct)}
+              onClick={() => setCheckoutOpen(true)}
               className="flex-1 py-1.5 px-3 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-white flex flex-col items-center justify-center shadow-sm active:scale-[0.99] transition"
             >
               <span className="text-[11.5px] font-bold leading-tight">
