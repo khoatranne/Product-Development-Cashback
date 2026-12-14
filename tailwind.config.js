@@ -34,6 +34,10 @@ export default {
           'BlinkMacSystemFont',
           'sans-serif',
         ],
+        signature: [
+          '"MOMO Signature"',
+          'cursive',
+        ],
       },
       keyframes: {
         slideUp: {

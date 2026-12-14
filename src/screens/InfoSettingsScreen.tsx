@@ -110,7 +110,7 @@ export const InfoSettingsScreen: React.FC<InfoSettingsScreenProps> = ({
                 <Gift className="w-6 h-6 text-[#F43381]" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-[18px] font-bold text-[#0D9488] italic leading-tight">
+                <h2 className="font-signature text-[22px] font-normal text-[#0D9488] leading-tight">
                   Giới thiệu bạn bè
                 </h2>
                 <p className="text-[11.5px] text-zinc-600 leading-snug mt-0.5">
@@ -373,7 +373,7 @@ export const InfoSettingsScreen: React.FC<InfoSettingsScreenProps> = ({
                 </p>
                 <h2 className="text-[17px] font-bold text-zinc-900 mt-0.5">
                   4 bước nhận{' '}
-                  <span className="text-[#0D9488] italic font-semibold">
+                  <span className="font-signature text-[21px] text-[#0D9488] font-normal">
                     Tiền hoàn
                   </span>
                 </h2>
