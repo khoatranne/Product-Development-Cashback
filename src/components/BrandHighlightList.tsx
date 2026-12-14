@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronUp, Search, Zap, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Zap, X } from 'lucide-react';
 import { DIRECT_BRANDS, LINK_MARKETPLACES } from '../data/mockData';
 import { StoreItem } from '../types';
 
@@ -851,17 +851,32 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                       }}
                       className="group absolute inset-x-0 top-0 text-left rounded-2xl bg-white/85 backdrop-blur-md border border-white/90 ring-1 ring-pink-200/50 shadow-[0_6px_18px_rgba(30,28,28,0.06)] overflow-hidden flex items-stretch justify-between hover:bg-white hover:ring-momo-300/80 active:scale-[0.98]"
                     >
-                      {/* Brand Tint + Top Specular Highlight */}
+                      {/* Right-to-Left Brand Color Tinted Gradient Spread */}
                       <div
-                        className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${theme.bg} opacity-60`}
+                        style={{
+                          background: `linear-gradient(270deg, ${theme.accent}24 0%, ${theme.accent}0D 42%, rgba(255,255,255,0) 78%)`,
+                        }}
+                        className="pointer-events-none absolute inset-0"
                       />
                       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
 
-                      {/* Left Info */}
-                      <div className="relative z-10 flex-1 min-w-0 p-2.5 flex flex-col justify-between">
+                      {/* Left-Edge Half-Cutoff 2D Vector Art with Slide Parallax */}
+                      <div
+                        style={{
+                          transform: inStack
+                            ? `translateY(${stackKind === 'down' ? 6 : -6}px) scale(0.9)`
+                            : 'translateY(0px) scale(1)',
+                        }}
+                        className="pointer-events-none absolute -left-6 top-0 bottom-0 w-[92px] flex items-center justify-center z-10 opacity-95"
+                      >
+                        <BrandVectorArt id={store.id} accent={theme.accent} />
+                      </div>
+
+                      {/* Middle-Left Brand Info (offset clear of half-cutoff art) */}
+                      <div className="relative z-10 flex-1 min-w-0 pl-[58px] pr-2 py-2.5 flex flex-col justify-between">
                         <div className="flex items-center gap-1.5">
                           <span
-                            className="w-6 h-6 rounded-lg text-white font-medium text-[9.5px] flex items-center justify-center shadow-xs shrink-0"
+                            className="w-5 h-5 rounded-md text-white font-medium text-[8.5px] flex items-center justify-center shadow-xs shrink-0"
                             style={{ backgroundColor: store.brandColor }}
                           >
                             {store.shortLabel}
@@ -869,39 +884,33 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                           <span className="text-[12.5px] font-semibold text-zinc-900 truncate">
                             {store.name}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-white/85 border border-white text-[8.5px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
-                            <Zap className="w-2.5 h-2.5 text-momo-600" />
+                          <span className="px-1.5 py-0.5 rounded-full bg-white/85 border border-white text-[8px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
+                            <Zap className="w-2 h-2 text-momo-600" />
                             {theme.badgeText}
                           </span>
                         </div>
 
-                        <div>
-                          <div className="flex items-center gap-1">
-                            <p className="text-[15px] font-semibold leading-tight tracking-tight text-[#1E1C1C]">
-                              Hoàn đến{' '}
-                              <span style={{ color: theme.accent }}>
-                                {store.cashbackRate}
-                              </span>
-                            </p>
-                            <ArrowUpRight className="w-3.5 h-3.5 text-momo-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </div>
-                          <p className="text-[10.5px] font-normal text-zinc-600 truncate mt-0.5">
-                            {theme.highlightTitle} • vd{' '}
-                            {store.estimatedToastLabel}
-                          </p>
-                        </div>
+                        <p className="text-[10.5px] font-normal text-zinc-600 line-clamp-2 leading-snug">
+                          {theme.highlightTitle} • vd{' '}
+                          {store.estimatedToastLabel}
+                        </p>
                       </div>
 
-                      {/* Right 2D Vector Art with Slide Parallax */}
-                      <div
-                        style={{
-                          transform: inStack
-                            ? `translateY(${stackKind === 'down' ? 6 : -6}px) scale(0.92)`
-                            : 'translateY(0px) scale(1)',
-                        }}
-                        className="relative z-10 w-[94px] shrink-0 p-1.5 flex items-center justify-center"
-                      >
-                        <BrandVectorArt id={store.id} accent={theme.accent} />
+                      {/* Right-Edge Huge Italic Cashback % Filling Card Height */}
+                      <div className="relative z-10 shrink-0 pr-3 pl-1 py-1.5 flex flex-col items-end justify-center text-right">
+                        <span className="text-[8.5px] font-medium uppercase tracking-wider text-zinc-500 leading-none mb-0.5">
+                          Hoàn đến
+                        </span>
+                        <span
+                          className={`font-bold italic leading-[0.9] tracking-[-0.04em] ${
+                            store.cashbackRate.length >= 6
+                              ? 'text-[27px]'
+                              : 'text-[34px]'
+                          }`}
+                          style={{ color: theme.accent }}
+                        >
+                          {store.cashbackRate}
+                        </span>
                       </div>
                     </button>
                   );
