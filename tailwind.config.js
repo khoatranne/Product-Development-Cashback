@@ -21,17 +21,17 @@ export default {
       },
       fontFamily: {
         sans: [
-          '"MOMO Trust Sans"',
-          '"Be Vietnam Pro"',
+          '"Inter"',
           '-apple-system',
           'BlinkMacSystemFont',
-          '"Segoe UI"',
-          'Roboto',
+          '"SF Pro Text"',
+          '"Roboto"',
           'sans-serif',
         ],
         display: [
-          '"MOMO Trust Display"',
-          '"MOMO Trust Sans"',
+          '"Inter"',
+          '-apple-system',
+          'BlinkMacSystemFont',
           'sans-serif',
         ],
       },

@@ -57,7 +57,7 @@
 
 @layer base {
   html {
-    font-size: 14px;
+    font-size: 13.5px;
     font-synthesis: none;
   }
 
@@ -68,8 +68,8 @@
     padding: 0;
     height: 100%;
     color: var(--momo-text-black);
-    font-family: 'MOMO Trust Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont,
-      'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Roboto',
+      sans-serif;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

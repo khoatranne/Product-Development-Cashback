@@ -192,17 +192,17 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
         {/* Lime-green gradient top section matching MoMo Home */}
         <div className="bg-gradient-to-b from-[#d8f398] via-[#ebf9cc] to-[#F5F6F8] pt-3 px-3.5 pb-2">
           {/* Search bar + Bell (7) + Chat */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="flex-1 bg-white rounded-full px-3.5 py-2 flex items-center gap-2 shadow-sm border border-black/5 text-left active:scale-[0.99] transition"
+              className="flex-1 min-w-0 bg-white rounded-full px-3 py-1.5 flex items-center gap-2 shadow-sm border border-black/5 text-left active:scale-[0.99] transition"
             >
             <div className="relative shrink-0 text-zinc-500">
               <Search className="w-4 h-4" />
               <Sparkles className="w-2.5 h-2.5 text-momo-500 absolute -top-1 -right-1" />
             </div>
-            <span className="text-[12.5px] font-medium text-zinc-700 truncate">
+            <span className="text-[12px] font-normal text-zinc-700 truncate">
               Tìm dịch vụ hoặc dán link Shopee hoàn tiền
             </span>
           </button>
@@ -211,10 +211,10 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
             type="button"
             onClick={onOpenHistory}
             aria-label="Thông báo"
-            className="relative w-9 h-9 rounded-full bg-zinc-700/75 text-white flex items-center justify-center shrink-0 active:scale-95 transition"
+            className="relative w-8 h-8 rounded-full bg-zinc-700/75 text-white flex items-center justify-center shrink-0 active:scale-95 transition"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border border-white">
+            <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-white text-[9px] font-medium flex items-center justify-center border border-white">
               7
             </span>
           </button>
@@ -223,7 +223,7 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
             type="button"
             onClick={onOpenReceipt}
             aria-label="Tin nhắn"
-            className="w-9 h-9 rounded-full bg-zinc-700/75 text-white flex items-center justify-center shrink-0 active:scale-95 transition"
+            className="w-8 h-8 rounded-full bg-zinc-700/75 text-white flex items-center justify-center shrink-0 active:scale-95 transition"
           >
             <MessageSquare className="w-4 h-4" />
           </button>
@@ -243,7 +243,7 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
                 <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-momo-500 border border-black/5">
                   <Icon className="w-6 h-6" strokeWidth={1.9} />
                 </div>
-                <span className="text-[11px] font-semibold text-zinc-800 text-center leading-tight">
+                <span className="text-[11px] font-normal text-zinc-800 text-center leading-tight">
                   {item.label}
                 </span>
               </button>
@@ -412,13 +412,13 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
       {/* MoMo đề xuất Section (featuring Hoàn Tiền Mua Sắm!) */}
       <div className="bg-white mt-2.5 px-3.5 py-3.5 border-y border-zinc-200/60">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-[15px] font-extrabold text-zinc-900">
+          <h2 className="text-[14.5px] font-semibold text-zinc-900">
             MoMo đề xuất
           </h2>
           <button
             type="button"
             onClick={onOpenShopee}
-            className="text-[11px] font-bold text-[#EE4D2D] hover:underline"
+            className="text-[11px] font-medium text-[#EE4D2D] hover:underline"
           >
             Mở Shopee Demo →
           </button>
@@ -451,7 +451,7 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
             <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-300/80 flex items-center justify-center mt-1 shadow-sm group-hover:ring-2 group-hover:ring-momo-300 transition">
               <ShoppingBag className="w-5 h-5 text-emerald-600" strokeWidth={2.2} />
             </div>
-            <span className="text-[10px] font-bold text-zinc-900 text-center leading-tight">
+            <span className="text-[10px] font-normal text-zinc-900 text-center leading-tight">
               Hoàn Tiền Mua Sắm
             </span>
           </button>
@@ -502,7 +502,7 @@ export const MoMoHomeScreen: React.FC<MoMoHomeScreenProps> = ({
 
       {/* Có thể bạn quan tâm Banner */}
       <div className="bg-white mt-2.5 px-3.5 py-3.5 border-t border-zinc-200/60">
-        <h3 className="text-[14px] font-extrabold text-zinc-900 mb-2.5">
+        <h3 className="text-[14px] font-semibold text-zinc-900 mb-2.5">
           Có thể bạn quan tâm
         </h3>
 
