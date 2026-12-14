@@ -5,12 +5,13 @@ export default {
     extend: {
       colors: {
         momo: {
-          50: '#FDF2F8',
-          100: '#FCE7F3',
-          200: '#FBCFE8',
-          500: '#D82D8B',
+          50: '#FFEFF4',
+          100: '#FEC8DC',
+          200: '#FF9DBE',
+          400: '#F95396',
+          500: '#F43381',
           600: '#A50064',
-          700: '#880052',
+          700: '#810041',
           900: '#580036',
         },
         shopee: {
@@ -20,11 +21,17 @@ export default {
       },
       fontFamily: {
         sans: [
+          '"MOMO Trust Sans"',
           '"Be Vietnam Pro"',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',
           'Roboto',
+          'sans-serif',
+        ],
+        display: [
+          '"MOMO Trust Display"',
+          '"MOMO Trust Sans"',
           'sans-serif',
         ],
       },

@@ -58,7 +58,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
           </button>
           <div className="flex items-center gap-1.5 min-w-0">
-            <h1 className="text-[16px] font-extrabold tracking-tight text-zinc-900 truncate">
+            <h1 className="font-display text-[16px] font-bold tracking-tight text-[#1E1C1C] truncate">
               Hoàn Tiền Mua Sắm
             </h1>
             {isPinned && (
@@ -107,7 +107,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               </span>
             </div>
 
-            <p className="mt-1.5 text-[34px] font-extrabold tracking-[-0.03em] text-zinc-900 leading-none">
+            <p className="font-display mt-1.5 text-[34px] font-bold tracking-[-0.02em] text-[#1E1C1C] leading-none">
               {formatVnd(confirmedCashbackTotal)}
             </p>
 

@@ -2,6 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'MOMO Trust Sans';
+  src: url('./assets/fonts/momotrustsans-light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MOMO Trust Sans';
+  src: url('./assets/fonts/momotrustsans-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MOMO Trust Sans';
+  src: url('./assets/fonts/momotrustsans-medium.woff2') format('woff2');
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MOMO Trust Display';
+  src: url('./assets/fonts/momotrustdisplay.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MOMO Signature';
+  src: url('./assets/fonts/momosignature.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --momo-logo-pink: #a50064;
+  --momo-darker: #810041;
+  --momo-slightly-darker: #f43381;
+  --momo-pink: #f95396;
+  --momo-2nd-pink: #ff9dbe;
+  --momo-compliment-pink: #fec8dc;
+  --momo-light-pink: #ffeff4;
+  --momo-text-black: #1e1c1c;
+  --momo-gray-80: #333333;
+  --momo-gray: #7b7b7b;
+}
+
 @layer base {
   html,
   body,
@@ -9,11 +62,22 @@
     margin: 0;
     padding: 0;
     height: 100%;
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-      sans-serif;
+    color: var(--momo-text-black);
+    font-family: 'MOMO Trust Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont,
+      'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
   }
+}
+
+.font-momo-display {
+  font-family: 'MOMO Trust Display', 'MOMO Trust Sans', sans-serif;
+}
+
+.font-momo-signature {
+  font-family: 'MOMO Signature', cursive;
 }
 
 .app-shell-h {
