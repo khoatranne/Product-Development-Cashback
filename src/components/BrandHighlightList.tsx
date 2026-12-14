@@ -867,14 +867,14 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                             ? `translateY(${stackKind === 'down' ? 6 : -6}px) scale(0.9)`
                             : 'translateY(0px) scale(1)',
                         }}
-                        className="pointer-events-none absolute -left-6 top-0 bottom-0 w-[92px] flex items-center justify-center z-10 opacity-95"
+                        className="pointer-events-none absolute -left-4 top-1 bottom-1 w-[74px] flex items-center justify-center z-10 opacity-95 overflow-hidden"
                       >
                         <BrandVectorArt id={store.id} accent={theme.accent} />
                       </div>
 
-                      {/* Middle-Left Brand Info (offset clear of half-cutoff art) */}
-                      <div className="relative z-10 flex-1 min-w-0 pl-[58px] pr-2 py-2.5 flex flex-col justify-between">
-                        <div className="flex items-center gap-1.5">
+                      {/* Middle-Left Brand Info (clear of left graphic) */}
+                      <div className="relative z-10 flex-1 min-w-0 pl-[62px] pr-1.5 py-2.5 flex flex-col justify-between">
+                        <div className="flex items-center gap-1.5 min-w-0">
                           <span
                             className="w-5 h-5 rounded-md text-white font-medium text-[8.5px] flex items-center justify-center shadow-xs shrink-0"
                             style={{ backgroundColor: store.brandColor }}
@@ -884,16 +884,18 @@ export const BrandHighlightList: React.FC<BrandHighlightListProps> = ({
                           <span className="text-[12.5px] font-semibold text-zinc-900 truncate">
                             {store.name}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-white/85 border border-white text-[8px] font-normal text-zinc-600 inline-flex items-center gap-0.5 shrink-0">
+                        </div>
+
+                        <div>
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white/85 border border-white text-[8px] font-normal text-zinc-600 mb-0.5">
                             <Zap className="w-2 h-2 text-momo-600" />
                             {theme.badgeText}
                           </span>
+                          <p className="text-[10.5px] font-normal text-zinc-600 truncate leading-snug">
+                            {theme.highlightTitle} • vd{' '}
+                            {store.estimatedToastLabel}
+                          </p>
                         </div>
-
-                        <p className="text-[10.5px] font-normal text-zinc-600 line-clamp-2 leading-snug">
-                          {theme.highlightTitle} • vd{' '}
-                          {store.estimatedToastLabel}
-                        </p>
                       </div>
 
                       {/* Right-Edge Huge Italic Cashback % Filling Card Height */}

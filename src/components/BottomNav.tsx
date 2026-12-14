@@ -25,8 +25,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ];
 
   return (
-    <div className="pointer-events-none absolute bottom-3 left-0 right-0 flex justify-center px-4 z-20 safe-bottom">
-      <nav className="pointer-events-auto bg-white/95 backdrop-blur-md rounded-full border border-zinc-200/90 shadow-[0_8px_28px_rgba(0,0,0,0.12)] px-2.5 py-2 flex items-center gap-1.5">
+    <div className="pointer-events-none absolute bottom-3 left-0 right-0 flex justify-center px-3 z-20 safe-bottom">
+      <nav className="pointer-events-auto bg-white/95 backdrop-blur-md rounded-full border border-zinc-200/90 shadow-[0_8px_28px_rgba(0,0,0,0.12)] px-2 py-1.5 flex items-center gap-1">
         {items.map((item) => {
           const Icon = item.icon;
           const active = currentScreen === item.id;
@@ -35,13 +35,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`relative flex items-center justify-center gap-2 px-5 py-2.5 rounded-full transition active:scale-95 ${
+              className={`relative flex items-center justify-center gap-1.5 px-4 py-2 rounded-full whitespace-nowrap transition active:scale-95 ${
                 active
                   ? 'bg-momo-600 text-white font-semibold shadow-sm'
                   : 'text-zinc-700 hover:bg-zinc-100 font-medium'
               }`}
             >
-              <div className="relative">
+              <div className="relative shrink-0">
                 <Icon className="w-4 h-4" />
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
@@ -55,7 +55,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   </span>
                 )}
               </div>
-              <span className="text-[13px]">{item.label}</span>
+              <span className="text-[12.5px] whitespace-nowrap">{item.label}</span>
             </button>
           );
         })}
