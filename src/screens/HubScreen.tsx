@@ -1,15 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Link2,
   Clipboard,
   Pin,
-  ArrowRight,
   ArrowLeft,
   MoreHorizontal,
   X,
   PiggyBank,
+  MapPin,
+  ExternalLink,
 } from 'lucide-react';
-import { formatVnd } from '../data/mockData';
+import { LINK_MARKETPLACES, SHOPEE_PRODUCTS, formatVnd } from '../data/mockData';
 import { StoreItem, ShopeeProduct } from '../types';
 import { BrandHighlightList } from '../components/BrandHighlightList';
 
@@ -27,6 +28,59 @@ interface HubScreenProps {
   onBackHome: () => void;
 }
 
+interface ParsedShopeePreview {
+  url: string;
+  title: string;
+  price: number;
+  cashbackRate: string;
+  cashbackAmount: number;
+  origin: 'TP. Hồ Chí Minh' | 'Nước ngoài';
+}
+
+function parseShopeeUrl(rawUrl: string): ParsedShopeePreview {
+  const trimmed = rawUrl.trim();
+  const normalized = trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+
+  if (trimmed.includes('nDXpavaT')) {
+    return {
+      url: normalized,
+      title: 'Sản phẩm Shopee (vn.shp.ee/nDXpavaT)',
+      price: 249000,
+      cashbackRate: '2.5%',
+      cashbackAmount: 6225,
+      origin: 'Nước ngoài',
+    };
+  }
+
+  try {
+    const u = new URL(normalized);
+    const slugMatch = u.pathname.match(/^\/(.+?)-i\.\d+\.\d+/);
+    if (slugMatch?.[1]) {
+      const title = decodeURIComponent(slugMatch[1]).replace(/-/g, ' ');
+      return {
+        url: normalized,
+        title,
+        price: 320000,
+        cashbackRate: '2.5%',
+        cashbackAmount: 8000,
+        origin: 'TP. Hồ Chí Minh',
+      };
+    }
+  } catch {
+    // Fallback below
+  }
+
+  const fallback = SHOPEE_PRODUCTS[1];
+  return {
+    url: normalized || fallback.shortUrl,
+    title: fallback.title,
+    price: fallback.price,
+    cashbackRate: '3.0%',
+    cashbackAmount: fallback.cashbackAmount,
+    origin: 'TP. Hồ Chí Minh',
+  };
+}
+
 export const HubScreen: React.FC<HubScreenProps> = ({
   isPinned,
   clipboardProduct,
@@ -41,6 +95,38 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onBackHome,
 }) => {
   const clipboardActive = clipboardProduct !== null;
+  const [linkInput, setLinkInput] = useState(
+    clipboardProduct ? clipboardProduct.shortUrl : ''
+  );
+  const [linkPreview, setLinkPreview] = useState<ParsedShopeePreview | null>(
+    null
+  );
+
+  useEffect(() => {
+    if (clipboardProduct) {
+      setLinkInput(clipboardProduct.shortUrl);
+    }
+  }, [clipboardProduct]);
+
+  const handlePasteOrCheck = async () => {
+    let urlToCheck = linkInput.trim();
+    if (!urlToCheck) {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip && clip.trim()) {
+          urlToCheck = clip.trim();
+        }
+      } catch {
+        // Clipboard permission denied or unavailable
+      }
+    }
+    if (!urlToCheck) {
+      urlToCheck = 'https://vn.shp.ee/nDXpavaT';
+      onSimulateClipboard();
+    }
+    setLinkInput(urlToCheck);
+    setLinkPreview(parseShopeeUrl(urlToCheck));
+  };
 
   return (
     <div className="relative flex-1 flex flex-col overflow-hidden bg-[#F7F8FA] animate-fadeIn">
@@ -124,37 +210,36 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                     </span>
                   </button>
 
-                  {/* 2 Primary Pill CTAs */}
-                  <div className="mt-6 w-full grid grid-cols-2 gap-2.5">
+                  {/* Greyish Link Entry + Paste Button (removed Lịch sử hoàn button) */}
+                  <div className="mt-5 w-full bg-[#F1F2F6] border border-zinc-200/80 rounded-2xl p-1.5 flex items-center gap-2">
+                    <Link2 className="w-4 h-4 text-zinc-400 ml-2 shrink-0" />
+                    <input
+                      type="text"
+                      value={linkInput}
+                      onChange={(e) => setLinkInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') void handlePasteOrCheck();
+                      }}
+                      placeholder="Dán link Shopee (vd: https://vn.shp.ee/...)"
+                      className="flex-1 min-w-0 bg-transparent text-[12px] text-zinc-700 placeholder:text-zinc-400 focus:outline-none truncate"
+                    />
+                    {linkInput && (
+                      <button
+                        type="button"
+                        onClick={() => setLinkInput('')}
+                        aria-label="Xóa link"
+                        className="text-zinc-400 hover:text-zinc-600 p-0.5 shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={
-                        clipboardProduct
-                          ? onActivateClipboardBanner
-                          : onSimulateClipboard
-                      }
-                      className="py-2.5 px-3 rounded-full bg-[#A50064] hover:bg-[#810041] text-white text-[12.5px] font-medium shadow-sm shadow-[#A50064]/25 inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                      onClick={() => void handlePasteOrCheck()}
+                      className="py-2 px-3.5 rounded-xl bg-[#A50064] hover:bg-[#810041] text-white text-[12px] font-medium shadow-xs inline-flex items-center justify-center gap-1 active:scale-[0.97] transition shrink-0"
                     >
-                      {clipboardProduct ? (
-                        <>
-                          <Link2 className="w-4 h-4" />
-                          <span>Kích hoạt link</span>
-                        </>
-                      ) : (
-                        <>
-                          <Clipboard className="w-4 h-4" />
-                          <span>Dán link hoàn tiền</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={onOpenHistory}
-                      className="py-2.5 px-3 rounded-full bg-[#F4F5F7] hover:bg-zinc-200/80 text-[#1E1C1C] text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
-                    >
-                      <span>Lịch sử hoàn</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-zinc-500" />
+                      <Clipboard className="w-3.5 h-3.5" />
+                      <span>{linkInput.trim() ? 'Kiểm tra' : 'Dán'}</span>
                     </button>
                   </div>
                 </div>
@@ -220,6 +305,71 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               </div>
             </div>
           </button>
+        </div>
+      )}
+      {/* Parsed Shopee Link Preview Sheet */}
+      {linkPreview && (
+        <div
+          className="absolute inset-0 z-40 bg-black/45 flex items-end animate-fadeIn"
+          onClick={() => setLinkPreview(null)}
+        >
+          <div
+            className="w-full bg-white rounded-t-3xl p-4 pb-6 space-y-3.5 animate-slideUp safe-bottom"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-zinc-900">
+                Thông tin link sản phẩm
+              </h3>
+              <button
+                type="button"
+                onClick={() => setLinkPreview(null)}
+                aria-label="Đóng"
+                className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-[#F7F8FA] border border-zinc-200/80 p-3 flex items-start gap-3">
+              <div className="w-14 h-14 rounded-xl bg-[#EE4D2D] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
+                S
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[12.5px] font-semibold text-zinc-900 line-clamp-2">
+                  {linkPreview.title}
+                </p>
+                <div className="mt-1 flex items-center gap-2 flex-wrap">
+                  <span className="text-[13px] font-semibold text-[#1E1C1C]">
+                    {formatVnd(linkPreview.price)}
+                  </span>
+                  <span className="text-[11px] font-medium text-[#A50064]">
+                    Hoàn ~{formatVnd(linkPreview.cashbackAmount)} (
+                    {linkPreview.cashbackRate})
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-center gap-2 text-[10.5px] text-zinc-500">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-zinc-200 text-zinc-700">
+                    <MapPin className="w-3 h-3 text-[#EE4D2D]" />
+                    {linkPreview.origin}
+                  </span>
+                  <span className="truncate font-mono">{linkPreview.url}</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setLinkPreview(null);
+                onSelectStore(LINK_MARKETPLACES[0]);
+              }}
+              className="w-full py-2.5 rounded-full bg-[#A50064] hover:bg-[#810041] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition"
+            >
+              <span>Mua ngay qua MoMo</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       )}
     </div>
