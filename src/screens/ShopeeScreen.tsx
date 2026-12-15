@@ -33,6 +33,8 @@ interface ShopeeScreenProps {
   onDismissToast: () => void;
   onSelectProduct: (product: ShopeeProduct) => void;
   onBackToFeed: () => void;
+  onOpenCheckout: () => void;
+  onBackFromCheckout: () => void;
   onAttachLinkViaMoMo: (product: ShopeeProduct) => void;
   onCopyLinkFromShareSheet: (product: ShopeeProduct) => void;
   onCheckout: (product: ShopeeProduct) => void;
@@ -47,13 +49,14 @@ export const ShopeeScreen: React.FC<ShopeeScreenProps> = ({
   onDismissToast,
   onSelectProduct,
   onBackToFeed,
+  onOpenCheckout,
+  onBackFromCheckout,
   onAttachLinkViaMoMo,
   onCopyLinkFromShareSheet,
   onCheckout,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [cartCount, setCartCount] = useState(2);
   const [localToast, setLocalToast] = useState<string | null>(null);
@@ -305,19 +308,16 @@ export const ShopeeScreen: React.FC<ShopeeScreenProps> = ({
         </>
       )}
 
-      {/* ================= VIEW 2: SHOPEE PRODUCT DETAIL PAGE (ref-shopee-pdp.jpg) ================= */}
-      {view === 'pdp' && checkoutOpen && (
+      {/* ================= VIEW 2: SHOPEE PRODUCT DETAIL PAGE & CHECKOUT ================= */}
+      {view === 'checkout' && (
         <ShopeeCheckoutView
           product={selectedProduct}
-          onBack={() => setCheckoutOpen(false)}
-          onPlaceOrder={() => {
-            setCheckoutOpen(false);
-            onCheckout(selectedProduct);
-          }}
+          onBack={onBackFromCheckout}
+          onPlaceOrder={() => onCheckout(selectedProduct)}
         />
       )}
 
-      {view === 'pdp' && !checkoutOpen && (
+      {view === 'pdp' && (
         <>
           {/* Native Shopee PDP Header (100% pure Shopee — no MoMo widgets) */}
           <div className="bg-zinc-700/95 text-white pt-2.5 pb-2.5 px-3 flex items-center justify-between gap-2 shrink-0">
@@ -519,7 +519,7 @@ export const ShopeeScreen: React.FC<ShopeeScreenProps> = ({
 
             <button
               type="button"
-              onClick={() => setCheckoutOpen(true)}
+              onClick={onOpenCheckout}
               className="flex-1 py-1.5 px-3 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-white flex flex-col items-center justify-center shadow-sm active:scale-[0.99] transition"
             >
               <span className="text-[11.5px] font-bold leading-tight">

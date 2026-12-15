@@ -54,6 +54,7 @@ export function App() {
   // Dynamic clipboard & multi-product Shopee state
   const [clipboardProduct, setClipboardProduct] =
     useState<ShopeeProduct | null>(null);
+  const [autoOpenLinkPreview, setAutoOpenLinkPreview] = useState(false);
   const [attachedProductIds, setAttachedProductIds] = useState<string[]>([]);
   const [shopeeView, setShopeeView] = useState<ShopeeView>('feed');
   const [selectedShopeeProduct, setSelectedShopeeProduct] =
@@ -262,8 +263,30 @@ export function App() {
   };
 
   const handleAttachViaShareSheet = (product: ShopeeProduct) => {
+    setClipboardProduct(product);
+    setSelectedShopeeProduct(product);
+    setAutoOpenLinkPreview(true);
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(product.shortUrl).catch(() => {});
+    }
+    navigateWithTransition('hub', {
+      label: 'Đang mở MoMo Hoàn Tiền Mua Sắm...',
+    });
+  };
+
+  const handleBuyFromLinkPreview = (product: ShopeeProduct) => {
+    if (clipboardProduct?.id === product.id) {
+      setClipboardProduct(null);
+    }
+    setActiveStore(SHOPEE_STORE);
     attachCashbackForProduct(product.id);
-    triggerShopeeOverlayToast(product);
+    setSelectedShopeeProduct(product);
+    setShopeeView('checkout');
+
+    navigateWithTransition('shopee', {
+      label: 'Đang chuyển sang Thanh toán Shopee...',
+      afterSwitch: () => triggerShopeeOverlayToast(product),
+    });
   };
 
   const handleCopyProductLink = (product: ShopeeProduct) => {
@@ -581,6 +604,9 @@ export function App() {
           <HubScreen
             isPinned={isPinned}
             clipboardProduct={clipboardProduct}
+            autoOpenPreview={autoOpenLinkPreview}
+            onConsumedAutoOpen={() => setAutoOpenLinkPreview(false)}
+            onBuyFromPreview={handleBuyFromLinkPreview}
             attachedCount={attachedProductIds.length}
             onSimulateClipboard={() =>
               setClipboardProduct((prev) =>
@@ -611,6 +637,8 @@ export function App() {
               setShopeeView('pdp');
             }}
             onBackToFeed={() => setShopeeView('feed')}
+            onOpenCheckout={() => setShopeeView('checkout')}
+            onBackFromCheckout={() => setShopeeView('pdp')}
             onAttachLinkViaMoMo={handleAttachViaShareSheet}
             onCopyLinkFromShareSheet={handleCopyProductLink}
             onCheckout={handleShopeeCheckout}

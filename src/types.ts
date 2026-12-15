@@ -18,7 +18,7 @@ export interface AppSwitchTransition {
   brandColor?: string;
 }
 
-export type ShopeeView = 'feed' | 'pdp';
+export type ShopeeView = 'feed' | 'pdp' | 'checkout';
 
 export type ShopeeVisualKey =
   | 'wd-hdd'

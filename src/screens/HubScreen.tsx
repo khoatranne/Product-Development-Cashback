@@ -17,6 +17,9 @@ import { BrandHighlightList } from '../components/BrandHighlightList';
 interface HubScreenProps {
   isPinned: boolean;
   clipboardProduct: ShopeeProduct | null;
+  autoOpenPreview?: boolean;
+  onConsumedAutoOpen?: () => void;
+  onBuyFromPreview?: (product: ShopeeProduct) => void;
   attachedCount: number;
   onSimulateClipboard: () => void;
   onActivateClipboardBanner: () => void;
@@ -34,12 +37,38 @@ interface ParsedShopeePreview {
   price: number;
   cashbackRate: string;
   cashbackAmount: number;
-  origin: 'TP. Hồ Chí Minh' | 'Nước ngoài';
+  origin: string;
+  matchedProduct: ShopeeProduct;
 }
 
-function parseShopeeUrl(rawUrl: string): ParsedShopeePreview {
+function productToPreview(p: ShopeeProduct, overrideUrl?: string): ParsedShopeePreview {
+  const rate = `${((p.cashbackAmount / p.price) * 100).toFixed(1)}%`;
+  return {
+    url: overrideUrl || p.shortUrl,
+    title: p.title,
+    price: p.price,
+    cashbackRate: rate,
+    cashbackAmount: p.cashbackAmount,
+    origin: p.location,
+    matchedProduct: p,
+  };
+}
+
+function parseShopeeUrl(
+  rawUrl: string,
+  clipboardProduct: ShopeeProduct | null
+): ParsedShopeePreview {
   const trimmed = rawUrl.trim();
   const normalized = trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+
+  if (clipboardProduct && trimmed === clipboardProduct.shortUrl) {
+    return productToPreview(clipboardProduct);
+  }
+
+  const matched = SHOPEE_PRODUCTS.find((p) => p.shortUrl === trimmed);
+  if (matched) {
+    return productToPreview(matched);
+  }
 
   if (trimmed.includes('nDXpavaT')) {
     return {
@@ -49,6 +78,17 @@ function parseShopeeUrl(rawUrl: string): ParsedShopeePreview {
       cashbackRate: '2.5%',
       cashbackAmount: 6225,
       origin: 'Nước ngoài',
+      matchedProduct: {
+        ...SHOPEE_PRODUCTS[1],
+        id: 'shopee-ndx',
+        title: 'Sản phẩm Shopee (vn.shp.ee/nDXpavaT)',
+        shortTitle: 'Sản phẩm Shopee (nDXpavaT)',
+        price: 249000,
+        originalPrice: 299000,
+        cashbackAmount: 6225,
+        location: 'Nước ngoài',
+        shortUrl: normalized,
+      },
     };
   }
 
@@ -64,26 +104,31 @@ function parseShopeeUrl(rawUrl: string): ParsedShopeePreview {
         cashbackRate: '2.5%',
         cashbackAmount: 8000,
         origin: 'TP. Hồ Chí Minh',
+        matchedProduct: {
+          ...SHOPEE_PRODUCTS[1],
+          id: `shopee-${Date.now()}`,
+          title,
+          shortTitle: title.slice(0, 36),
+          price: 320000,
+          originalPrice: 390000,
+          cashbackAmount: 8000,
+          shortUrl: normalized,
+        },
       };
     }
   } catch {
     // Fallback below
   }
 
-  const fallback = SHOPEE_PRODUCTS[1];
-  return {
-    url: normalized || fallback.shortUrl,
-    title: fallback.title,
-    price: fallback.price,
-    cashbackRate: '3.0%',
-    cashbackAmount: fallback.cashbackAmount,
-    origin: 'TP. Hồ Chí Minh',
-  };
+  return productToPreview(SHOPEE_PRODUCTS[1], normalized || undefined);
 }
 
 export const HubScreen: React.FC<HubScreenProps> = ({
   isPinned,
   clipboardProduct,
+  autoOpenPreview,
+  onConsumedAutoOpen,
+  onBuyFromPreview,
   attachedCount,
   onSimulateClipboard,
   onActivateClipboardBanner,
@@ -105,8 +150,12 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   useEffect(() => {
     if (clipboardProduct) {
       setLinkInput(clipboardProduct.shortUrl);
+      if (autoOpenPreview) {
+        setLinkPreview(productToPreview(clipboardProduct));
+        onConsumedAutoOpen?.();
+      }
     }
-  }, [clipboardProduct]);
+  }, [clipboardProduct, autoOpenPreview, onConsumedAutoOpen]);
 
   const handlePasteOrCheck = async () => {
     let urlToCheck = linkInput.trim();
@@ -125,7 +174,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       onSimulateClipboard();
     }
     setLinkInput(urlToCheck);
-    setLinkPreview(parseShopeeUrl(urlToCheck));
+    setLinkPreview(parseShopeeUrl(urlToCheck, clipboardProduct));
   };
 
   return (
@@ -355,8 +404,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <button
               type="button"
               onClick={() => {
+                const targetProduct = linkPreview.matchedProduct;
                 setLinkPreview(null);
-                onSelectStore(LINK_MARKETPLACES[0]);
+                if (onBuyFromPreview) {
+                  onBuyFromPreview(targetProduct);
+                } else {
+                  onSelectStore(LINK_MARKETPLACES[0]);
+                }
               }}
               className="w-full py-2.5 rounded-full bg-[#A50064] hover:bg-[#810041] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition"
             >
