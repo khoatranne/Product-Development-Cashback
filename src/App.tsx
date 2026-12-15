@@ -13,6 +13,7 @@ import { ShopeeScreen } from './screens/ShopeeScreen';
 import { BrandCheckoutScreen } from './screens/BrandCheckoutScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { InfoSettingsScreen } from './screens/InfoSettingsScreen';
+import { parseShopeeShareText } from './utils/parseShopeeShare';
 import {
   INITIAL_ORDERS,
   LINK_MARKETPLACES,
@@ -99,6 +100,34 @@ export function App() {
   }, []);
 
   const currentApp = getAppContext(screen);
+
+  useEffect(() => {
+    const win = window as unknown as {
+      __pendingAndroidShare?: string | null;
+      __receiveAndroidShare?: (text: string) => void;
+    };
+
+    const handleAndroidShare = (sharedText: string) => {
+      if (!sharedText || !sharedText.trim()) return;
+      const parsed = parseShopeeShareText(sharedText);
+      setClipboardProduct(parsed);
+      setSelectedShopeeProduct(parsed);
+      setAutoOpenLinkPreview(true);
+      setLastMoMoScreen('hub');
+      setScreen('hub');
+    };
+
+    win.__receiveAndroidShare = handleAndroidShare;
+    if (win.__pendingAndroidShare) {
+      const pending = win.__pendingAndroidShare;
+      win.__pendingAndroidShare = null;
+      handleAndroidShare(pending);
+    }
+
+    return () => {
+      delete win.__receiveAndroidShare;
+    };
+  }, []);
 
   const navigateWithTransition = (
     nextScreen: Screen,

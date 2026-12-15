@@ -10,9 +10,10 @@ import {
   MapPin,
   ExternalLink,
 } from 'lucide-react';
-import { LINK_MARKETPLACES, SHOPEE_PRODUCTS, formatVnd } from '../data/mockData';
+import { LINK_MARKETPLACES, formatVnd } from '../data/mockData';
 import { StoreItem, ShopeeProduct } from '../types';
 import { BrandHighlightList } from '../components/BrandHighlightList';
+import { parseShopeeShareText } from '../utils/parseShopeeShare';
 
 interface HubScreenProps {
   isPinned: boolean;
@@ -58,69 +59,12 @@ function parseShopeeUrl(
   rawUrl: string,
   clipboardProduct: ShopeeProduct | null
 ): ParsedShopeePreview {
-  const trimmed = rawUrl.trim();
-  const normalized = trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+  const product = parseShopeeShareText(rawInputOrEmpty(rawUrl), clipboardProduct);
+  return productToPreview(product);
+}
 
-  if (clipboardProduct && trimmed === clipboardProduct.shortUrl) {
-    return productToPreview(clipboardProduct);
-  }
-
-  const matched = SHOPEE_PRODUCTS.find((p) => p.shortUrl === trimmed);
-  if (matched) {
-    return productToPreview(matched);
-  }
-
-  if (trimmed.includes('nDXpavaT')) {
-    return {
-      url: normalized,
-      title: 'Sản phẩm Shopee (vn.shp.ee/nDXpavaT)',
-      price: 249000,
-      cashbackRate: '2.5%',
-      cashbackAmount: 6225,
-      origin: 'Nước ngoài',
-      matchedProduct: {
-        ...SHOPEE_PRODUCTS[1],
-        id: 'shopee-ndx',
-        title: 'Sản phẩm Shopee (vn.shp.ee/nDXpavaT)',
-        shortTitle: 'Sản phẩm Shopee (nDXpavaT)',
-        price: 249000,
-        originalPrice: 299000,
-        cashbackAmount: 6225,
-        location: 'Nước ngoài',
-        shortUrl: normalized,
-      },
-    };
-  }
-
-  try {
-    const u = new URL(normalized);
-    const slugMatch = u.pathname.match(/^\/(.+?)-i\.\d+\.\d+/);
-    if (slugMatch?.[1]) {
-      const title = decodeURIComponent(slugMatch[1]).replace(/-/g, ' ');
-      return {
-        url: normalized,
-        title,
-        price: 320000,
-        cashbackRate: '2.5%',
-        cashbackAmount: 8000,
-        origin: 'TP. Hồ Chí Minh',
-        matchedProduct: {
-          ...SHOPEE_PRODUCTS[1],
-          id: `shopee-${Date.now()}`,
-          title,
-          shortTitle: title.slice(0, 36),
-          price: 320000,
-          originalPrice: 390000,
-          cashbackAmount: 8000,
-          shortUrl: normalized,
-        },
-      };
-    }
-  } catch {
-    // Fallback below
-  }
-
-  return productToPreview(SHOPEE_PRODUCTS[1], normalized || undefined);
+function rawInputOrEmpty(rawUrl: string): string {
+  return rawUrl?.trim() || '';
 }
 
 export const HubScreen: React.FC<HubScreenProps> = ({
@@ -417,6 +361,25 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               <span>Mua ngay qua MoMo</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
+
+            {typeof (window as unknown as { AndroidBridge?: { openExternalUrl?: (u: string) => void } })
+              .AndroidBridge?.openExternalUrl === 'function' && (
+              <button
+                type="button"
+                onClick={() => {
+                  const bridge = (
+                    window as unknown as {
+                      AndroidBridge?: { openExternalUrl?: (u: string) => void };
+                    }
+                  ).AndroidBridge;
+                  bridge?.openExternalUrl?.(linkPreview.url);
+                }}
+                className="w-full py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[12px] font-medium flex items-center justify-center gap-1.5 transition"
+              >
+                <span>Mở trên app Shopee thật</span>
+                <ExternalLink className="w-3 h-3" />
+              </button>
+            )}
           </div>
         </div>
       )}
