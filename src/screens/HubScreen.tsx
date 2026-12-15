@@ -129,7 +129,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   };
 
   return (
-    <div className="relative flex-1 flex flex-col overflow-hidden bg-[#F7F8FA] animate-fadeIn">
+    <div className="relative flex-1 flex flex-col overflow-hidden bg-[#F7F8FA]">
       {/* Top Pink-to-White Wash + Header + Centerpiece Hero Card */}
       <div
         className={`flex-1 overflow-y-auto no-scrollbar ${
@@ -304,7 +304,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       {/* Parsed Shopee Link Preview Sheet */}
       {linkPreview && (
         <div
-          className="absolute inset-0 z-40 bg-black/45 flex items-end animate-fadeIn"
+          className="absolute inset-0 z-50 bg-black/45 flex items-end animate-fadeIn"
           onClick={() => setLinkPreview(null)}
         >
           <div

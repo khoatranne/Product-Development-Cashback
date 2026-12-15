@@ -25,7 +25,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ];
 
   return (
-    <div className="pointer-events-none absolute bottom-3 left-0 right-0 flex justify-center px-3 z-20 safe-bottom">
+    <div className="pointer-events-none absolute bottom-3 left-0 right-0 flex justify-center px-3 z-10 safe-bottom">
       <nav className="pointer-events-auto bg-white/95 backdrop-blur-md rounded-full border border-zinc-200/90 shadow-[0_8px_28px_rgba(0,0,0,0.12)] px-2 py-1.5 flex items-center gap-1">
         {items.map((item) => {
           const Icon = item.icon;
