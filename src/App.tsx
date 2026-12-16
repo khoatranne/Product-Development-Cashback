@@ -136,6 +136,8 @@ export function App() {
     const win = window as unknown as {
       __pendingAndroidShare?: string | null;
       __receiveAndroidShare?: (text: string) => void;
+      __pendingAndroidTargetScreen?: string | null;
+      __navigateFromAndroidNotification?: (target: string) => void;
     };
 
     const handleAndroidShare = (sharedText: string) => {
@@ -151,15 +153,48 @@ export function App() {
       setScreen('shopee');
     };
 
+    const handleAndroidNotificationNav = (target: string) => {
+      const valid: Screen[] = [
+        'home',
+        'receipt',
+        'hub',
+        'htms-info',
+        'history',
+        'shopee',
+        'brand-checkout',
+      ];
+      const next: Screen = valid.includes(target as Screen)
+        ? (target as Screen)
+        : 'history';
+      if (
+        next === 'home' ||
+        next === 'receipt' ||
+        next === 'hub' ||
+        next === 'htms-info' ||
+        next === 'history'
+      ) {
+        setLastMoMoScreen(next);
+      }
+      setScreen(next);
+    };
+
     win.__receiveAndroidShare = handleAndroidShare;
+    win.__navigateFromAndroidNotification = handleAndroidNotificationNav;
+
     if (win.__pendingAndroidShare) {
       const pending = win.__pendingAndroidShare;
       win.__pendingAndroidShare = null;
       handleAndroidShare(pending);
     }
+    if (win.__pendingAndroidTargetScreen) {
+      const pendingTarget = win.__pendingAndroidTargetScreen;
+      win.__pendingAndroidTargetScreen = null;
+      handleAndroidNotificationNav(pendingTarget);
+    }
 
     return () => {
       delete win.__receiveAndroidShare;
+      delete win.__navigateFromAndroidNotification;
     };
   }, []);
 
@@ -208,6 +243,23 @@ export function App() {
   };
 
   const triggerPush = (notif: Omit<PushNotification, 'id'>) => {
+    const bridge = (
+      window as unknown as {
+        AndroidBridge?: {
+          showOsNotification?: (title: string, body: string, targetScreen: string) => void;
+        };
+      }
+    ).AndroidBridge;
+
+    if (typeof bridge?.showOsNotification === 'function') {
+      bridge.showOsNotification(
+        notif.title,
+        notif.body,
+        notif.targetScreen ?? 'history'
+      );
+      return;
+    }
+
     if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
     setPushNotification({ ...notif, id: `notif-${Date.now()}` });
     pushTimerRef.current = window.setTimeout(() => {
