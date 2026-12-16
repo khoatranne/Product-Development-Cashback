@@ -371,7 +371,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               }}
               className="w-full py-2.5 rounded-full bg-[#A50064] hover:bg-[#810041] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition"
             >
-              <span>Xác nhận đã mua qua Shopee</span>
+              <span>Mua ngay qua MoMo</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
           </div>

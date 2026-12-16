@@ -121,16 +121,28 @@ export const DemoControls: React.FC<DemoControlsProps> = ({
     }
   };
 
-  const activeDotClass =
+  const activeAppMeta =
     currentApp === 'shopee'
-      ? 'bg-[#EE4D2D]'
+      ? {
+          label: 'Shopee',
+          pillClass: 'bg-[#EE4D2D]/95 border-orange-300/40',
+          dotClass: 'bg-white',
+        }
       : currentApp === 'brand'
-      ? 'bg-emerald-400'
-      : 'bg-momo-400';
+      ? {
+          label: activeBrandName || 'Brand',
+          pillClass: 'bg-emerald-600/95 border-emerald-300/40',
+          dotClass: 'bg-white',
+        }
+      : {
+          label: 'MoMo',
+          pillClass: 'bg-[#A50064]/95 border-pink-300/40',
+          dotClass: 'bg-white',
+        };
 
   return (
     <>
-      {/* Draggable Floating Demo & Switcher Button */}
+      {/* Draggable Floating App Indicator + Demo & Switcher Button */}
       <button
         type="button"
         onPointerDown={handlePointerDown}
@@ -140,14 +152,18 @@ export const DemoControls: React.FC<DemoControlsProps> = ({
           dragRef.current.dragging = false;
         }}
         style={{ right: `${pos.right}px`, bottom: `${pos.bottom}px` }}
-        className="absolute z-50 touch-none select-none inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-zinc-900/75 hover:bg-zinc-900/90 backdrop-blur-md text-white border border-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.28)] active:scale-95 transition-transform"
+        className={`absolute z-50 touch-none select-none inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full backdrop-blur-md text-white border shadow-[0_6px_20px_rgba(0,0,0,0.28)] active:scale-95 transition-all ${activeAppMeta.pillClass}`}
         aria-label="Mở menu Demo & Chuyển ứng dụng"
         aria-expanded={open}
       >
-        <span className={`w-2 h-2 rounded-full ${activeDotClass} shrink-0`} />
-        <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-100" />
+        <span className={`w-1.5 h-1.5 rounded-full ${activeAppMeta.dotClass} shrink-0`} />
+        <span className="text-[11px] font-semibold tracking-tight">
+          {activeAppMeta.label}
+        </span>
+        <span className="w-px h-3 bg-white/30" />
+        <SlidersHorizontal className="w-3 h-3 text-white/90" />
         {(clipboardActive || stage1Count > 0) && (
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
         )}
       </button>
 

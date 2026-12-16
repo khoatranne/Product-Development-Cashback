@@ -141,25 +141,14 @@ export function App() {
     const handleAndroidShare = (sharedText: string) => {
       if (!sharedText || !sharedText.trim()) return;
       const parsed = parseShopeeShareText(sharedText);
-      const randomSuffix = Math.floor(1000 + Math.random() * 8999);
-      const newOrder: CashbackOrder = {
-        id: `ord-${Date.now()}`,
-        storeId: 'shopee',
-        storeName: 'Shopee',
-        storeColor: '#EE4D2D',
-        productName: parsed.shortTitle,
-        orderAmount: parsed.price,
-        cashbackAmount: parsed.cashbackAmount,
-        stage: 1,
-        createdAtLabel: formatNowTimeLabel(),
-        orderCode: `SP-${randomSuffix}`,
-      };
       setClipboardProduct(parsed);
+      setActiveStore(SHOPEE_STORE);
+      setAttachedProductIds((prev) =>
+        prev.includes(parsed.id) ? prev : [...prev, parsed.id]
+      );
       setSelectedShopeeProduct(parsed);
-      setOrders((prev) => [newOrder, ...prev]);
-      setLastMoMoScreen('hub');
-      setScreen('hub');
-      setReviewPopupOrder(newOrder);
+      setShopeeView('checkout');
+      setScreen('shopee');
     };
 
     win.__receiveAndroidShare = handleAndroidShare;
@@ -336,36 +325,23 @@ export function App() {
     });
   };
 
-  const recordAssumedPurchaseAndShowReview = (
+  const sendToSimulatedCheckout = (
     product: ShopeeProduct,
-    withTransition = false
+    withTransition = true
   ) => {
-    const randomSuffix = Math.floor(1000 + Math.random() * 8999);
-    const newOrder: CashbackOrder = {
-      id: `ord-${Date.now()}`,
-      storeId: 'shopee',
-      storeName: 'Shopee',
-      storeColor: '#EE4D2D',
-      productName: product.shortTitle,
-      orderAmount: product.price,
-      cashbackAmount: product.cashbackAmount,
-      stage: 1,
-      createdAtLabel: 'Vừa xong',
-      orderCode: `SP-${randomSuffix}`,
-    };
     setClipboardProduct(product);
+    setActiveStore(SHOPEE_STORE);
+    attachCashbackForProduct(product.id);
     setSelectedShopeeProduct(product);
-    setOrders((prev) => [newOrder, ...prev]);
+    setShopeeView('checkout');
 
     if (withTransition) {
-      navigateWithTransition('hub', {
-        label: 'Đang quay lại MoMo Hoàn Tiền Mua Sắm...',
-        afterSwitch: () => setReviewPopupOrder(newOrder),
+      navigateWithTransition('shopee', {
+        label: 'Đang chuyển sang Thanh toán Shopee...',
+        afterSwitch: () => triggerShopeeOverlayToast(product),
       });
     } else {
-      setLastMoMoScreen('hub');
-      setScreen('hub');
-      setReviewPopupOrder(newOrder);
+      setScreen('shopee');
     }
   };
 
@@ -373,11 +349,11 @@ export function App() {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(product.shortUrl).catch(() => {});
     }
-    recordAssumedPurchaseAndShowReview(product, true);
+    sendToSimulatedCheckout(product, true);
   };
 
   const handleBuyFromLinkPreview = (product: ShopeeProduct) => {
-    recordAssumedPurchaseAndShowReview(product, false);
+    sendToSimulatedCheckout(product, true);
   };
 
   const handleCopyProductLink = (product: ShopeeProduct) => {
