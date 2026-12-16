@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Link2,
   Clipboard,
@@ -74,7 +74,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   onConsumedAutoOpen,
   onBuyFromPreview,
   attachedCount,
-  onSimulateClipboard,
+  onSimulateClipboard: _onSimulateClipboard,
   onActivateClipboardBanner,
   onSelectStore,
   onOpenHistory,
@@ -90,6 +90,8 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [linkPreview, setLinkPreview] = useState<ParsedShopeePreview | null>(
     null
   );
+  const [pasteHint, setPasteHint] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (clipboardProduct) {
@@ -114,9 +116,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       }
     }
     if (!urlToCheck) {
-      urlToCheck = 'https://vn.shp.ee/nDXpavaT';
-      onSimulateClipboard();
+      setPasteHint(true);
+      inputRef.current?.focus();
+      return;
     }
+    setPasteHint(false);
     setLinkInput(urlToCheck);
     setLinkPreview(parseShopeeUrl(urlToCheck, clipboardProduct));
   };
@@ -201,13 +205,17 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   <div className="mt-4 w-full bg-white/85 border border-emerald-100 rounded-2xl p-1.5 flex items-center gap-2 shadow-2xs">
                     <Link2 className="w-4 h-4 text-zinc-400 ml-2 shrink-0" />
                     <input
+                      ref={inputRef}
                       type="text"
                       value={linkInput}
-                      onChange={(e) => setLinkInput(e.target.value)}
+                      onChange={(e) => {
+                        setLinkInput(e.target.value);
+                        if (pasteHint) setPasteHint(false);
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') void handlePasteOrCheck();
                       }}
-                      placeholder="Dán link Shopee (vd: https://vn.shp.ee/...)"
+                      placeholder="Dán link hoặc nội dung chia sẻ Shopee..."
                       className="flex-1 min-w-0 bg-transparent text-[12px] text-zinc-700 placeholder:text-zinc-400 focus:outline-none truncate"
                     />
                     {linkInput && (
@@ -229,6 +237,11 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       <span>{linkInput.trim() ? 'Kiểm tra' : 'Dán'}</span>
                     </button>
                   </div>
+                  {pasteHint && (
+                    <p className="mt-1.5 text-[11px] text-[#A50064] font-medium">
+                      Nhấn giữ vào ô trên để dán nội dung chia sẻ từ Shopee.
+                    </p>
+                  )}
                 </div>
               </div>
 

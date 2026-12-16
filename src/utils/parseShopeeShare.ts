@@ -134,8 +134,16 @@ export function parseShopeeShareText(
     // Fallback below
   }
 
+  const finalUrl = extractedUrl || candidateUrl || 'https://vn.shp.ee/shopee';
   return {
     ...SHOPEE_PRODUCTS[1],
-    shortUrl: candidateUrl || SHOPEE_PRODUCTS[1].shortUrl,
+    id: `shopee-link-${Date.now()}`,
+    title: `Sản phẩm Shopee (${finalUrl})`,
+    shortTitle: 'Sản phẩm Shopee',
+    price: 250000,
+    originalPrice: 299000,
+    cashbackAmount: 6250,
+    location: 'TP. Hồ Chí Minh',
+    shortUrl: finalUrl,
   };
 }
