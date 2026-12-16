@@ -358,28 +358,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
               }}
               className="w-full py-2.5 rounded-full bg-[#A50064] hover:bg-[#810041] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition"
             >
-              <span>Mua ngay qua MoMo</span>
+              <span>Xác nhận đã mua qua Shopee</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
-
-            {typeof (window as unknown as { AndroidBridge?: { openExternalUrl?: (u: string) => void } })
-              .AndroidBridge?.openExternalUrl === 'function' && (
-              <button
-                type="button"
-                onClick={() => {
-                  const bridge = (
-                    window as unknown as {
-                      AndroidBridge?: { openExternalUrl?: (u: string) => void };
-                    }
-                  ).AndroidBridge;
-                  bridge?.openExternalUrl?.(linkPreview.url);
-                }}
-                className="w-full py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[12px] font-medium flex items-center justify-center gap-1.5 transition"
-              >
-                <span>Mở trên app Shopee thật</span>
-                <ExternalLink className="w-3 h-3" />
-              </button>
-            )}
           </div>
         </div>
       )}

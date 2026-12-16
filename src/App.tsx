@@ -13,6 +13,7 @@ import { ShopeeScreen } from './screens/ShopeeScreen';
 import { BrandCheckoutScreen } from './screens/BrandCheckoutScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { InfoSettingsScreen } from './screens/InfoSettingsScreen';
+import { CashbackReviewModal } from './components/CashbackReviewModal';
 import { parseShopeeShareText } from './utils/parseShopeeShare';
 import {
   INITIAL_ORDERS,
@@ -76,6 +77,8 @@ export function App() {
   );
 
   const [orders, setOrders] = useState<CashbackOrder[]>(INITIAL_ORDERS);
+  const [reviewPopupOrder, setReviewPopupOrder] =
+    useState<CashbackOrder | null>(null);
   const [pushNotification, setPushNotification] =
     useState<PushNotification | null>(null);
 
@@ -110,11 +113,25 @@ export function App() {
     const handleAndroidShare = (sharedText: string) => {
       if (!sharedText || !sharedText.trim()) return;
       const parsed = parseShopeeShareText(sharedText);
+      const randomSuffix = Math.floor(1000 + Math.random() * 8999);
+      const newOrder: CashbackOrder = {
+        id: `ord-${Date.now()}`,
+        storeId: 'shopee',
+        storeName: 'Shopee',
+        storeColor: '#EE4D2D',
+        productName: parsed.shortTitle,
+        orderAmount: parsed.price,
+        cashbackAmount: parsed.cashbackAmount,
+        stage: 1,
+        createdAtLabel: 'Vừa xong',
+        orderCode: `SP-${randomSuffix}`,
+      };
       setClipboardProduct(parsed);
       setSelectedShopeeProduct(parsed);
-      setAutoOpenLinkPreview(true);
+      setOrders((prev) => [newOrder, ...prev]);
       setLastMoMoScreen('hub');
       setScreen('hub');
+      setReviewPopupOrder(newOrder);
     };
 
     win.__receiveAndroidShare = handleAndroidShare;
@@ -291,31 +308,48 @@ export function App() {
     });
   };
 
-  const handleAttachViaShareSheet = (product: ShopeeProduct) => {
+  const recordAssumedPurchaseAndShowReview = (
+    product: ShopeeProduct,
+    withTransition = false
+  ) => {
+    const randomSuffix = Math.floor(1000 + Math.random() * 8999);
+    const newOrder: CashbackOrder = {
+      id: `ord-${Date.now()}`,
+      storeId: 'shopee',
+      storeName: 'Shopee',
+      storeColor: '#EE4D2D',
+      productName: product.shortTitle,
+      orderAmount: product.price,
+      cashbackAmount: product.cashbackAmount,
+      stage: 1,
+      createdAtLabel: 'Vừa xong',
+      orderCode: `SP-${randomSuffix}`,
+    };
     setClipboardProduct(product);
     setSelectedShopeeProduct(product);
-    setAutoOpenLinkPreview(true);
+    setOrders((prev) => [newOrder, ...prev]);
+
+    if (withTransition) {
+      navigateWithTransition('hub', {
+        label: 'Đang quay lại MoMo Hoàn Tiền Mua Sắm...',
+        afterSwitch: () => setReviewPopupOrder(newOrder),
+      });
+    } else {
+      setLastMoMoScreen('hub');
+      setScreen('hub');
+      setReviewPopupOrder(newOrder);
+    }
+  };
+
+  const handleAttachViaShareSheet = (product: ShopeeProduct) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(product.shortUrl).catch(() => {});
     }
-    navigateWithTransition('hub', {
-      label: 'Đang mở MoMo Hoàn Tiền Mua Sắm...',
-    });
+    recordAssumedPurchaseAndShowReview(product, true);
   };
 
   const handleBuyFromLinkPreview = (product: ShopeeProduct) => {
-    if (clipboardProduct?.id === product.id) {
-      setClipboardProduct(null);
-    }
-    setActiveStore(SHOPEE_STORE);
-    attachCashbackForProduct(product.id);
-    setSelectedShopeeProduct(product);
-    setShopeeView('checkout');
-
-    navigateWithTransition('shopee', {
-      label: 'Đang chuyển sang Thanh toán Shopee...',
-      afterSwitch: () => triggerShopeeOverlayToast(product),
-    });
+    recordAssumedPurchaseAndShowReview(product, false);
   };
 
   const handleCopyProductLink = (product: ShopeeProduct) => {
@@ -730,6 +764,16 @@ export function App() {
             pendingCount={pendingCount}
           />
         )}
+
+        {/* Cashback Under Review Modal (after returning from Shopee) */}
+        <CashbackReviewModal
+          order={reviewPopupOrder}
+          onClose={() => setReviewPopupOrder(null)}
+          onViewHistory={() => {
+            setReviewPopupOrder(null);
+            navigateWithTransition('history');
+          }}
+        />
 
         {/* 0-Popup 1.5s Direct Brand Redirect Splash */}
         <RedirectSplash store={redirectingStore} />
