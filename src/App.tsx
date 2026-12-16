@@ -147,7 +147,7 @@ export function App() {
         prev.includes(parsed.id) ? prev : [...prev, parsed.id]
       );
       setSelectedShopeeProduct(parsed);
-      setShopeeView('checkout');
+      setShopeeView('pdp');
       setScreen('shopee');
     };
 
@@ -333,11 +333,11 @@ export function App() {
     setActiveStore(SHOPEE_STORE);
     attachCashbackForProduct(product.id);
     setSelectedShopeeProduct(product);
-    setShopeeView('checkout');
+    setShopeeView('pdp');
 
     if (withTransition) {
       navigateWithTransition('shopee', {
-        label: 'Đang chuyển sang Thanh toán Shopee...',
+        label: 'Đang mở sản phẩm trên Shopee...',
         afterSwitch: () => triggerShopeeOverlayToast(product),
       });
     } else {
