@@ -242,6 +242,9 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                       Nhấn giữ vào ô trên để dán nội dung chia sẻ từ Shopee.
                     </p>
                   )}
+                  <p className="mt-2 text-[11px] text-zinc-500">
+                    Lưu ý: Không áp dụng cho link sản phẩm từ Livestream.
+                  </p>
                 </div>
               </div>
 
