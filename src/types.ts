@@ -26,7 +26,8 @@ export type ShopeeVisualKey =
   | 'nail-kit'
   | 'gao-st25'
   | 'trimui'
-  | 'natrol';
+  | 'natrol'
+  | 'shared-tinted';
 
 export interface ShopeeProduct {
   id: string;

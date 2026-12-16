@@ -67,6 +67,7 @@ export function parseShopeeShareText(
       estimatedToastLabel: `~${formatVnd(cashbackAmount)}`,
       location: 'TP. Hồ Chí Minh',
       shortUrl: candidateUrl,
+      visualKey: 'shared-tinted',
     };
   }
 
@@ -98,6 +99,7 @@ export function parseShopeeShareText(
         estimatedToastLabel: `~${formatVnd(cashbackAmount)}`,
         location: 'TP. Hồ Chí Minh',
         shortUrl: candidateUrl,
+        visualKey: 'shared-tinted',
       };
     }
   }
@@ -117,6 +119,7 @@ export function parseShopeeShareText(
       estimatedToastLabel: '~6.000đ',
       location: 'Nước ngoài',
       shortUrl: candidateUrl,
+      visualKey: 'shared-tinted',
     };
   }
 
@@ -138,6 +141,7 @@ export function parseShopeeShareText(
         cashbackAmount: 8000,
         estimatedToastLabel: '~8.000đ',
         shortUrl: candidateUrl,
+        visualKey: 'shared-tinted',
       };
     }
   } catch {
@@ -158,5 +162,6 @@ export function parseShopeeShareText(
     estimatedToastLabel: '~6.500đ',
     location: 'TP. Hồ Chí Minh',
     shortUrl: finalUrl,
+    visualKey: 'shared-tinted',
   };
 }

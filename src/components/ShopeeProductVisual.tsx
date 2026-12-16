@@ -12,6 +12,18 @@ export const ShopeeProductVisual: React.FC<ShopeeProductVisualProps> = ({
 }) => {
   const heightClass = size === 'large' ? 'h-[190px]' : 'h-[126px]';
 
+  if (visualKey === 'shared-tinted') {
+    return (
+      <div
+        className={`w-full ${heightClass} bg-gradient-to-br from-[#FFF3EE] via-[#FFE6DC] to-[#FFD6C4] flex items-center justify-center overflow-hidden`}
+      >
+        <div className="w-12 h-12 rounded-2xl bg-[#EE4D2D]/15 border border-[#EE4D2D]/20 flex items-center justify-center">
+          <span className="text-[#EE4D2D] font-extrabold text-[18px]">S</span>
+        </div>
+      </div>
+    );
+  }
+
   if (visualKey === 'wd-hdd') {
     return (
       <div
