@@ -1,5 +1,9 @@
-import { SHOPEE_PRODUCTS } from '../data/mockData';
+import { SHOPEE_PRODUCTS, formatVnd } from '../data/mockData';
 import { ShopeeProduct } from '../types';
+
+function computeEstimatedCashback(price: number): number {
+  return Math.max(500, Math.round((price * 0.025) / 500) * 500);
+}
 
 export function parseShopeeShareText(
   rawInput: string,
@@ -49,18 +53,18 @@ export function parseShopeeShareText(
     const numericPrice = parseInt(shareMatch[2].replace(/[^\d]/g, ''), 10);
     const price =
       Number.isFinite(numericPrice) && numericPrice > 0 ? numericPrice : 250000;
-    const cashbackAmount = Math.max(
-      1000,
-      Math.round((price * 0.025) / 500) * 500
-    );
+    const cashbackAmount = computeEstimatedCashback(price);
     return {
       ...SHOPEE_PRODUCTS[1],
       id: `shopee-share-${Date.now()}`,
       title,
       shortTitle: title.length > 42 ? `${title.slice(0, 39)}...` : title,
+      shopName: 'Shopee Mall',
       price,
       originalPrice: Math.round(price * 1.15),
+      discountLabel: '-13%',
       cashbackAmount,
+      estimatedToastLabel: `~${formatVnd(cashbackAmount)}`,
       location: 'TP. Hồ Chí Minh',
       shortUrl: candidateUrl,
     };
@@ -80,18 +84,18 @@ export function parseShopeeShareText(
         .replace(/\s+(?:với giá chỉ|giá chỉ|với giá|giá|chỉ)\s*$/i, '')
         .trim();
       const title = beforePrice || 'Sản phẩm Shopee';
-      const cashbackAmount = Math.max(
-        1000,
-        Math.round((numericPrice * 0.025) / 500) * 500
-      );
+      const cashbackAmount = computeEstimatedCashback(numericPrice);
       return {
         ...SHOPEE_PRODUCTS[1],
         id: `shopee-share-${Date.now()}`,
         title,
         shortTitle: title.length > 42 ? `${title.slice(0, 39)}...` : title,
+        shopName: 'Shopee Mall',
         price: numericPrice,
         originalPrice: Math.round(numericPrice * 1.15),
+        discountLabel: '-13%',
         cashbackAmount,
+        estimatedToastLabel: `~${formatVnd(cashbackAmount)}`,
         location: 'TP. Hồ Chí Minh',
         shortUrl: candidateUrl,
       };
@@ -105,9 +109,12 @@ export function parseShopeeShareText(
       id: 'shopee-ndx',
       title: 'Sản phẩm Shopee (vn.shp.ee/nDXpavaT)',
       shortTitle: 'Sản phẩm Shopee (nDXpavaT)',
+      shopName: 'Shopee Mall',
       price: 249000,
       originalPrice: 299000,
-      cashbackAmount: 6225,
+      discountLabel: '-17%',
+      cashbackAmount: 6000,
+      estimatedToastLabel: '~6.000đ',
       location: 'Nước ngoài',
       shortUrl: candidateUrl,
     };
@@ -124,9 +131,12 @@ export function parseShopeeShareText(
         id: `shopee-${Date.now()}`,
         title,
         shortTitle: title.slice(0, 36),
+        shopName: 'Shopee Mall',
         price: 320000,
         originalPrice: 390000,
+        discountLabel: '-18%',
         cashbackAmount: 8000,
+        estimatedToastLabel: '~8.000đ',
         shortUrl: candidateUrl,
       };
     }
@@ -140,9 +150,12 @@ export function parseShopeeShareText(
     id: `shopee-link-${Date.now()}`,
     title: `Sản phẩm Shopee (${finalUrl})`,
     shortTitle: 'Sản phẩm Shopee',
+    shopName: 'Shopee Mall',
     price: 250000,
     originalPrice: 299000,
-    cashbackAmount: 6250,
+    discountLabel: '-16%',
+    cashbackAmount: 6500,
+    estimatedToastLabel: '~6.500đ',
     location: 'TP. Hồ Chí Minh',
     shortUrl: finalUrl,
   };
