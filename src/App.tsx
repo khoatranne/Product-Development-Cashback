@@ -47,6 +47,15 @@ function getAppContext(screen: Screen): AppContext {
   return 'momo';
 }
 
+const ORDERS_STORAGE_KEY = 'momo_htms_orders_v1';
+
+function formatNowTimeLabel(): string {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `Hôm nay, ${hh}:${mm}`;
+}
+
 export function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [lastMoMoScreen, setLastMoMoScreen] = useState<MoMoScreen>('home');
@@ -76,7 +85,26 @@ export function App() {
     null
   );
 
-  const [orders, setOrders] = useState<CashbackOrder[]>(INITIAL_ORDERS);
+  const [orders, setOrders] = useState<CashbackOrder[]>(() => {
+    try {
+      const saved = localStorage.getItem(ORDERS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return INITIAL_ORDERS;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [orders]);
   const [reviewPopupOrder, setReviewPopupOrder] =
     useState<CashbackOrder | null>(null);
   const [pushNotification, setPushNotification] =
@@ -123,7 +151,7 @@ export function App() {
         orderAmount: parsed.price,
         cashbackAmount: parsed.cashbackAmount,
         stage: 1,
-        createdAtLabel: 'Vừa xong',
+        createdAtLabel: formatNowTimeLabel(),
         orderCode: `SP-${randomSuffix}`,
       };
       setClipboardProduct(parsed);
@@ -381,7 +409,7 @@ export function App() {
         orderAmount: product.price,
         cashbackAmount: product.cashbackAmount,
         stage: 1,
-        createdAtLabel: 'Vừa xong',
+        createdAtLabel: formatNowTimeLabel(),
         orderCode: `SP-${randomSuffix}`,
       };
       setOrders((prev) => [newOrder, ...prev]);

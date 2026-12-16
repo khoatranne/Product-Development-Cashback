@@ -230,7 +230,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
               ? { label: 'Đã hoàn', cls: 'bg-emerald-50 text-emerald-700' }
               : isStage2
                 ? { label: 'Đã duyệt', cls: 'bg-sky-50 text-[#0B69C7]' }
-                : { label: 'Chờ 48h', cls: 'bg-amber-50 text-amber-700' };
+                : { label: 'Đang xem xét', cls: 'bg-amber-50 text-amber-700' };
 
             return (
               <div
@@ -287,9 +287,14 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                 </div>
 
                 {isStage1 && (
-                  <p className="text-[10.5px] text-zinc-500">
-                    Đang đối soát • Mã {order.orderCode}
-                  </p>
+                  <div className="flex items-center justify-between text-[10.5px] text-zinc-500">
+                    <span>
+                      Đang đối soát 48H • Mã {order.orderCode}
+                    </span>
+                    <span className="font-medium text-zinc-700">
+                      Đơn {formatVnd(order.orderAmount)}
+                    </span>
+                  </div>
                 )}
 
                 {isStage2 && (
