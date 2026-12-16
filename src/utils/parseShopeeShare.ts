@@ -6,17 +6,24 @@ export function parseShopeeShareText(
   clipboardProduct?: ShopeeProduct | null
 ): ShopeeProduct {
   const trimmed = rawInput.trim();
+  const normalizedText = trimmed
+    .replace(/^['"]+|['"]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   // Extract URL if present inside share text
-  const urlMatch = trimmed.match(/https?:\/\/[^\s]+/i);
+  const urlMatch = normalizedText.match(/https?:\/\/[^\s]+/i);
   const extractedUrl = urlMatch ? urlMatch[0].replace(/[),.!?]+$/, '') : '';
   const candidateUrl =
-    extractedUrl || (trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+    extractedUrl ||
+    (normalizedText.startsWith('http')
+      ? normalizedText
+      : `https://${normalizedText}`);
 
   // Exact match with existing clipboard product
   if (
     clipboardProduct &&
-    (trimmed === clipboardProduct.shortUrl ||
+    (normalizedText === clipboardProduct.shortUrl ||
       (extractedUrl && extractedUrl === clipboardProduct.shortUrl))
   ) {
     return clipboardProduct;
@@ -24,22 +31,28 @@ export function parseShopeeShareText(
 
   // Exact match with mock catalog
   const catalogMatch = SHOPEE_PRODUCTS.find(
-    (p) => p.shortUrl === trimmed || (extractedUrl && p.shortUrl === extractedUrl)
+    (p) =>
+      p.shortUrl === normalizedText ||
+      (extractedUrl && p.shortUrl === extractedUrl)
   );
   if (catalogMatch) {
     return catalogMatch;
   }
 
-  // 1) Parse full Shopee share message:
+  // 1) Parse Shopee share message:
   // "Cơ hội sở hữu <TITLE> với giá chỉ <PRICE>₫! Mua ngay trên Shopee! <URL>"
-  const shareMatch = trimmed.match(
-    /^(?:Cơ hội sở hữu\s+)?(.+?)\s+với giá chỉ\s+([\d.,]+)\s*[₫đ]/i
+  const shareMatch = normalizedText.match(
+    /^(?:Cơ hội sở hữu\s+)?(.+?)\s+(?:với giá chỉ|giá chỉ|chỉ)\s+(?:[₫đ]\s*)?([\d.,]+)\s*(?:[₫đ]|vnđ|vnd)?(?:\s*!|\s*Mua ngay|\s+https?:|$)/i
   );
   if (shareMatch) {
     const title = shareMatch[1].trim();
     const numericPrice = parseInt(shareMatch[2].replace(/[^\d]/g, ''), 10);
-    const price = Number.isFinite(numericPrice) && numericPrice > 0 ? numericPrice : 250000;
-    const cashbackAmount = Math.max(1000, Math.round((price * 0.025) / 500) * 500);
+    const price =
+      Number.isFinite(numericPrice) && numericPrice > 0 ? numericPrice : 250000;
+    const cashbackAmount = Math.max(
+      1000,
+      Math.round((price * 0.025) / 500) * 500
+    );
     return {
       ...SHOPEE_PRODUCTS[1],
       id: `shopee-share-${Date.now()}`,
@@ -53,8 +66,40 @@ export function parseShopeeShareText(
     };
   }
 
-  // 2) Known test short link
-  if (trimmed.includes('nDXpavaT')) {
+  // 2) Fallback: any text containing a VND price + optional Shopee URL
+  const priceMatch = normalizedText.match(
+    /(?:[₫đ]\s*([\d.,]{4,})|([\d.,]{4,})\s*(?:[₫đ]|vnđ|vnd))/i
+  );
+  if (priceMatch) {
+    const rawDigits = (priceMatch[1] || priceMatch[2] || '').replace(/[^\d]/g, '');
+    const numericPrice = parseInt(rawDigits, 10);
+    if (Number.isFinite(numericPrice) && numericPrice > 0) {
+      const beforePrice = normalizedText
+        .slice(0, priceMatch.index ?? 0)
+        .replace(/^Cơ hội sở hữu\s+/i, '')
+        .replace(/\s+(?:với giá chỉ|giá chỉ|với giá|giá|chỉ)\s*$/i, '')
+        .trim();
+      const title = beforePrice || 'Sản phẩm Shopee';
+      const cashbackAmount = Math.max(
+        1000,
+        Math.round((numericPrice * 0.025) / 500) * 500
+      );
+      return {
+        ...SHOPEE_PRODUCTS[1],
+        id: `shopee-share-${Date.now()}`,
+        title,
+        shortTitle: title.length > 42 ? `${title.slice(0, 39)}...` : title,
+        price: numericPrice,
+        originalPrice: Math.round(numericPrice * 1.15),
+        cashbackAmount,
+        location: 'TP. Hồ Chí Minh',
+        shortUrl: candidateUrl,
+      };
+    }
+  }
+
+  // 3) Known test short link
+  if (normalizedText.includes('nDXpavaT')) {
     return {
       ...SHOPEE_PRODUCTS[1],
       id: 'shopee-ndx',
@@ -68,7 +113,7 @@ export function parseShopeeShareText(
     };
   }
 
-  // 3) Full Shopee product URL slug: https://shopee.vn/<slug>-i.<shop>.<item>
+  // 4) Full Shopee product URL slug: https://shopee.vn/<slug>-i.<shop>.<item>
   try {
     const u = new URL(candidateUrl);
     const slugMatch = u.pathname.match(/^\/(.+?)-i\.\d+\.\d+/);
