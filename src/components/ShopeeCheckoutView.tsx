@@ -14,6 +14,11 @@ import {
 import { ShopeeProduct } from '../types';
 import { formatVnd } from '../data/mockData';
 import { ShopeeProductVisual } from './ShopeeProductVisual';
+import {
+  DEMO_DISCOUNT_VOUCHERS,
+  ShopeeVoucherSheet,
+  computeVoucherDiscount,
+} from './ShopeeVoucherSheet';
 
 interface ShopeeCheckoutViewProps {
   product: ShopeeProduct;
@@ -31,15 +36,40 @@ export const ShopeeCheckoutView: React.FC<ShopeeCheckoutViewProps> = ({
     'spaylater'
   );
   const [installmentMth, setInstallmentMth] = useState<1 | 2 | 3>(1);
+  const [voucherSheetOpen, setVoucherSheetOpen] = useState(false);
+  const [freeShipSelected, setFreeShipSelected] = useState(
+    product.price >= 200000
+  );
+  const [selectedDiscountId, setSelectedDiscountId] = useState<string | null>(
+    product.price >= 200000 ? 'v-19' : 'v-spay'
+  );
 
   const insurancePrice = 31499;
   const shopVoucherDiscount = 30000;
   const shippingFee = 17000;
-  const shippingDiscount = 17000;
   const basePrice = product.price;
-  const merchandiseSubtotal = Math.max(product.originalPrice, basePrice + shopVoucherDiscount);
-  const voucherDiscount = merchandiseSubtotal - basePrice;
-  const finalTotal = basePrice + (insuranceChecked ? insurancePrice : 0);
+  const shippingDiscount =
+    freeShipSelected && basePrice >= 200000 ? shippingFee : 0;
+  const activePlatformVoucher =
+    DEMO_DISCOUNT_VOUCHERS.find((v) => v.id === selectedDiscountId) ?? null;
+  const platformVoucherDiscount = computeVoucherDiscount(
+    activePlatformVoucher,
+    basePrice
+  );
+  const merchandiseSubtotal = Math.max(
+    product.originalPrice,
+    basePrice + shopVoucherDiscount
+  );
+  const shopDiscountAmount = merchandiseSubtotal - basePrice;
+  const voucherDiscount = shopDiscountAmount + platformVoucherDiscount;
+  const finalTotal = Math.max(
+    0,
+    basePrice +
+      shippingFee -
+      shippingDiscount -
+      platformVoucherDiscount +
+      (insuranceChecked ? insurancePrice : 0)
+  );
   const totalSaved = voucherDiscount + shippingDiscount;
 
   return (
@@ -192,10 +222,18 @@ export const ShopeeCheckoutView: React.FC<ShopeeCheckoutViewProps> = ({
                 18 Thg 12 - 19 Thg 12
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="text-zinc-400 line-through text-[11px]">
-                  {formatVnd(shippingFee)}
-                </span>
-                <span className="text-[#26AA99] font-semibold">Free</span>
+                {shippingDiscount > 0 ? (
+                  <>
+                    <span className="text-zinc-400 line-through text-[11px]">
+                      {formatVnd(shippingFee)}
+                    </span>
+                    <span className="text-[#26AA99] font-semibold">Free</span>
+                  </>
+                ) : (
+                  <span className="text-zinc-800 font-semibold">
+                    {formatVnd(shippingFee)}
+                  </span>
+                )}
               </span>
             </div>
             <p className="pl-3 text-[12px] text-zinc-800 mt-1">
@@ -226,20 +264,36 @@ export const ShopeeCheckoutView: React.FC<ShopeeCheckoutViewProps> = ({
           </div>
         </div>
 
-        {/* Platform Vouchers & Coins */}
+        {/* Shopee Voucher & Coins */}
         <div className="bg-white px-3.5 py-3 space-y-2.5 border-y border-zinc-200/70">
-          <div className="flex items-center justify-between text-[12.5px]">
-            <span className="inline-flex items-center gap-2 text-zinc-800">
+          <button
+            type="button"
+            onClick={() => setVoucherSheetOpen(true)}
+            className="w-full flex items-center justify-between text-[12.5px] active:opacity-80 transition"
+          >
+            <span className="inline-flex items-center gap-2 text-zinc-800 shrink-0">
               <Ticket className="w-4 h-4 text-[#EE4D2D]" />
-              Platform Vouchers
+              Shopee Voucher
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="px-1.5 py-0.5 border border-[#26AA99] text-[#26AA99] text-[10.5px] font-medium rounded-xs">
-                Free Shipping Voucher
-              </span>
-              <ChevronRight className="w-4 h-4 text-zinc-400" />
+            <span className="inline-flex items-center gap-1 min-w-0 justify-end">
+              {shippingDiscount > 0 && (
+                <span className="px-1.5 py-0.5 border border-[#26AA99] text-[#26AA99] text-[10px] font-medium rounded-xs truncate">
+                  Miễn phí vận chuyển
+                </span>
+              )}
+              {platformVoucherDiscount > 0 && (
+                <span className="px-1.5 py-0.5 border border-[#EE4D2D] text-[#EE4D2D] text-[10px] font-medium rounded-xs shrink-0">
+                  -{formatVnd(platformVoucherDiscount)}
+                </span>
+              )}
+              {shippingDiscount === 0 && platformVoucherDiscount === 0 && (
+                <span className="text-zinc-400 text-[11.5px]">
+                  Chọn hoặc nhập mã
+                </span>
+              )}
+              <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
             </span>
-          </div>
+          </button>
 
           <div className="pt-2.5 border-t border-zinc-100 flex items-center gap-2 text-[12px] text-zinc-500">
             <Coins className="w-4 h-4 text-amber-500" />
@@ -499,6 +553,20 @@ export const ShopeeCheckoutView: React.FC<ShopeeCheckoutViewProps> = ({
           Place Order
         </button>
       </div>
+
+      <ShopeeVoucherSheet
+        open={voucherSheetOpen}
+        orderAmount={basePrice}
+        shippingFee={shippingFee}
+        selectedFreeShip={freeShipSelected}
+        selectedDiscountId={selectedDiscountId}
+        onClose={() => setVoucherSheetOpen(false)}
+        onApply={(freeShip, discountId) => {
+          setFreeShipSelected(freeShip);
+          setSelectedDiscountId(discountId);
+          setVoucherSheetOpen(false);
+        }}
+      />
     </div>
   );
 };
